@@ -18,3 +18,9 @@ __pycache__/
 *mnemonic*
 *coldkey*
 *hotkey*
+
+# Local only
+/research_notes/
+/reports/
+/FUNDING.md
+/ROADMAP.md
