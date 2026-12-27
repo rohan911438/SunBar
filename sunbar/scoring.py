@@ -1,0 +1,128 @@
+"""Scoring and reward assignment (Algorithm 1 of the whitepaper).
+
+Arrays: y (n,), bar (n, 3), day (n,) integers, forecasts {miner: (n, 3)} with
+NaN where the miner sent nothing. The three columns are q10, q50, q90.
+"""
+from dataclasses import dataclass
+
+import numpy as np
+
+TAUS = np.array([0.1, 0.5, 0.9])
+
+
+@dataclass(frozen=True)
+class Config:
+    half_life_days: float = 4.0
+    resamples: int = 1000
+    lower_pct: float = 20.0
+    eligibility_floor: float = 0.005
+    min_days: int = 5
+    min_daily_coverage: float = 0.8
+    group_distance: float = 0.08     # share of the bar's mean q10-q90 width
+    representative_tolerance: float = 0.01
+    marginal_floor: float = 0.003
+    payout_floor: float = 0.05
+
+
+def pinball(y, q):
+    """Loss per item, averaged over the three quantile levels."""
+    e = y[:, None] - q
+    return np.maximum(TAUS * e, (TAUS - 1) * e).mean(axis=1)
+
+
+class _Window:
+    """Per-day sums, recency weights and a shared day-resampling draw."""
+
+    def __init__(self, day, cfg, seed):
+        self.days, self.index = np.unique(day, return_inverse=True)
+        self.w = 2.0 ** (-(self.days[-1] - self.days) / cfg.half_life_days)
+        rng = np.random.default_rng(seed)
+        self.draw = rng.integers(0, len(self.days), (cfg.resamples, len(self.days)))
+        self.pct = cfg.lower_pct
+
+    def daily(self, values):
+        return np.bincount(self.index, weights=values, minlength=len(self.days))
+
+    def ratio(self, gain, base, keep=None):
+        """(point estimate, lower bound) of sum(w*gain) / sum(w*base)."""
+        g, b = self.daily(gain) * self.w, self.daily(base) * self.w
+        if keep is not None:
+            g, b = g * keep, b * keep
+        point = g.sum() / b.sum() if b.sum() else 0.0
+        num, den = g[self.draw].sum(1), b[self.draw].sum(1)
+        boot = np.divide(num, den, out=np.zeros_like(num), where=den > 0)
+        return float(point), float(np.percentile(boot, self.pct))
+
+
+def _filled(q, bar):
+    """A missing answer counts as the bar."""
+    return np.where(np.isnan(q), bar, q)
+
+
+def _combine(members, forecasts, bar):
+    """Mean of the accepted forecasts, item by item; the bar where none answered."""
+    if not members:
+        return bar
+    stack = np.stack([forecasts[m] for m in members])
+    count = (~np.isnan(stack)).sum(axis=0)
+    total = np.nansum(stack, axis=0)
+    return np.where(count > 0, total / np.maximum(count, 1), bar)
+
+
+def allocate(y, bar, day, forecasts, registered, seed=0, cfg=Config(), owner=()):
+    """Return (weights by miner, withheld share, diagnostics).
+
+    registered: {miner: registration order, smaller is older}
+    owner: the subnet owner's own hotkeys, never grouped, combined or paid
+    """
+    win = _Window(day, cfg, seed)
+    base = pinball(y, bar)
+    width = float(np.mean(bar[:, 2] - bar[:, 0]))
+    before = (win.days < win.days[-1]).astype(float)
+
+    skill_lo, prior, eligible = {}, {}, []
+    for m in sorted(forecasts, key=lambda k: registered[k]):
+        if m in owner:
+            continue
+        q = forecasts[m]
+        gain = base - pinball(y, _filled(q, bar))
+        _, skill_lo[m] = win.ratio(gain, base)
+        answered = ~np.isnan(q).any(axis=1)
+        days_answered = win.daily(answered.astype(float))
+        coverage = days_answered / win.daily(np.ones(len(y)))
+        prior[m] = win.ratio(gain, base, before)[0] if (days_answered * before).any() else -np.inf
+        # every day since the miner's first answer must meet the coverage rule
+        first = int(np.argmax(days_answered > 0))
+        covered = (coverage[first:] >= cfg.min_daily_coverage).all()
+        if skill_lo[m] > cfg.eligibility_floor and (days_answered > 0).sum() >= cfg.min_days and covered:
+            eligible.append(m)
+
+    groups = []   # each list starts with its founder; eligible is already oldest first
+    for m in eligible:
+        for g in groups:
+            gap = np.abs(_filled(forecasts[m], bar) - _filled(forecasts[g[0]], bar)).mean()
+            if gap < cfg.group_distance * width:
+                g.append(m)
+                break
+        else:
+            groups.append([m])
+
+    reps = []
+    for g in groups:
+        best = max(skill_lo[m] for m in g)
+        reps.append(next(m for m in g if skill_lo[m] >= best - cfg.representative_tolerance))
+    reps.sort(key=lambda m: (-prior[m], registered[m]))
+
+    accepted, score = [], {}
+    for m in reps:
+        now = pinball(y, _combine(accepted, forecasts, bar))
+        new = pinball(y, _combine(accepted + [m], forecasts, bar))
+        _, lo = win.ratio(now - new, base)
+        if lo > cfg.marginal_floor:
+            accepted.append(m)
+            score[m] = lo
+
+    denom = max(sum(score.values()), cfg.payout_floor)
+    weights = {m: s / denom for m, s in score.items()}
+    withheld = max(0.0, 1.0 - sum(weights.values()))
+    return weights, withheld, {"skill_lo": skill_lo, "eligible": eligible, "groups": groups}

@@ -1,0 +1,192 @@
+{
+ "trials": [
+  {
+   "leaves": 7,
+   "min_leaf": 800,
+   "rounds": 500,
+   "shrink": 0.5,
+   "val_skill_by_lead": [
+    1.53,
+    1.33,
+    1.87,
+    0.95
+   ],
+   "val_mean": 1.42
+  },
+  {
+   "leaves": 7,
+   "min_leaf": 800,
+   "rounds": 500,
+   "shrink": 0.75,
+   "val_skill_by_lead": [
+    1.43,
+    1.4,
+    2.08,
+    0.55
+   ],
+   "val_mean": 1.36
+  },
+  {
+   "leaves": 7,
+   "min_leaf": 800,
+   "rounds": 500,
+   "shrink": 1.0,
+   "val_skill_by_lead": [
+    0.22,
+    0.52,
+    1.25,
+    -0.64
+   ],
+   "val_mean": 0.34
+  },
+  {
+   "leaves": 15,
+   "min_leaf": 500,
+   "rounds": 400,
+   "shrink": 0.5,
+   "val_skill_by_lead": [
+    2.45,
+    2.09,
+    2.75,
+    1.36
+   ],
+   "val_mean": 2.16
+  },
+  {
+   "leaves": 15,
+   "min_leaf": 500,
+   "rounds": 400,
+   "shrink": 0.75,
+   "val_skill_by_lead": [
+    2.2,
+    2.18,
+    3.03,
+    0.8
+   ],
+   "val_mean": 2.05
+  },
+  {
+   "leaves": 15,
+   "min_leaf": 500,
+   "rounds": 400,
+   "shrink": 1.0,
+   "val_skill_by_lead": [
+    0.65,
+    1.06,
+    2.22,
+    -0.84
+   ],
+   "val_mean": 0.77
+  },
+  {
+   "leaves": 15,
+   "min_leaf": 500,
+   "rounds": 800,
+   "shrink": 0.5,
+   "val_skill_by_lead": [
+    2.25,
+    2.11,
+    2.89,
+    1.35
+   ],
+   "val_mean": 2.15
+  },
+  {
+   "leaves": 15,
+   "min_leaf": 500,
+   "rounds": 800,
+   "shrink": 0.75,
+   "val_skill_by_lead": [
+    1.17,
+    1.44,
+    2.66,
+    0.18
+   ],
+   "val_mean": 1.36
+  },
+  {
+   "leaves": 15,
+   "min_leaf": 500,
+   "rounds": 800,
+   "shrink": 1.0,
+   "val_skill_by_lead": [
+    -1.54,
+    -0.81,
+    1.12,
+    -2.43
+   ],
+   "val_mean": -0.91
+  }
+ ],
+ "chosen": {
+  "leaves": 15,
+  "min_leaf": 500,
+  "rounds": 400,
+  "shrink": 0.5,
+  "val_skill_by_lead": [
+   2.45,
+   2.09,
+   2.75,
+   1.36
+  ],
+  "val_mean": 2.16
+ },
+ "leads": {
+  "1": {
+   "n": 7815,
+   "mae_neso": 702.3,
+   "mae_bar": 502.1,
+   "mae_model": 496.2,
+   "pin_bar": 174.6,
+   "pin_model": 169.9,
+   "skill": 2.66,
+   "skill_lo": 1.95,
+   "winter_skill": 3.76,
+   "winter_lo": 2.5,
+   "cover_bar": 75.8,
+   "cover_model": 75.9
+  },
+  "2": {
+   "n": 7782,
+   "mae_neso": 701.4,
+   "mae_bar": 549.8,
+   "mae_model": 543.2,
+   "pin_bar": 190.5,
+   "pin_model": 185.9,
+   "skill": 2.42,
+   "skill_lo": 1.72,
+   "winter_skill": 2.88,
+   "winter_lo": 1.51,
+   "cover_bar": 75.1,
+   "cover_model": 76.1
+  },
+  "4": {
+   "n": 7781,
+   "mae_neso": 685.9,
+   "mae_bar": 571.8,
+   "mae_model": 566.9,
+   "pin_bar": 197.1,
+   "pin_model": 193.7,
+   "skill": 1.76,
+   "skill_lo": 1.06,
+   "winter_skill": 1.81,
+   "winter_lo": 0.56,
+   "cover_bar": 75.3,
+   "cover_model": 75.5
+  },
+  "6": {
+   "n": 7792,
+   "mae_neso": 677.3,
+   "mae_bar": 573.8,
+   "mae_model": 567.5,
+   "pin_bar": 197.2,
+   "pin_model": 194.4,
+   "skill": 1.4,
+   "skill_lo": 0.63,
+   "winter_skill": 1.18,
+   "winter_lo": -0.12,
+   "cover_bar": 75.5,
+   "cover_model": 75.6
+  }
+ }
+}

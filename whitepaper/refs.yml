@@ -1,0 +1,175 @@
+elexon:
+  type: web
+  author: ["Elexon"]
+  title: "imbalance pricing"
+  url:
+    value: "https://www.elexon.co.uk/bsc/settlement/imbalance-pricing/"
+    date: 2026-12-27
+lcp:
+  type: web
+  author: ["LCP Delta and EDF"]
+  title: "PPA hedging, 2025"
+  url:
+    value: "https://insights.lcp.com/rs/032-PAO-331/images/LCP-Delta-EDF-PPA-Hedging-2025.pdf"
+    date: 2026-12-27
+neso:
+  type: web
+  author: ["NESO"]
+  title: "embedded wind and solar forecasts"
+  url:
+    value: "https://api.neso.energy/api/3/action/package_show?id=embedded-wind-and-solar-forecasts"
+    date: 2026-12-27
+timelock:
+  type: web
+  author: ["Bittensor documentation"]
+  title: "timelock"
+  url:
+    value: "https://www.bittensor.com/docs/guides/timelock"
+    date: 2026-12-27
+emissions:
+  type: web
+  author: ["Bittensor documentation"]
+  title: "emissions"
+  url:
+    value: "https://www.bittensor.com/docs/concepts/emissions"
+    date: 2026-12-27
+pallet:
+  type: web
+  author: ["Subtensor source"]
+  title: "commitments pallet"
+  url:
+    value: "https://raw.githubusercontent.com/opentensor/subtensor/main/pallets/commitments/src/lib.rs"
+    date: 2026-12-27
+pvlive:
+  type: web
+  author: ["Sheffield Solar"]
+  title: "PV_Live 30-day query with update times"
+  url:
+    value: "https://api.pvlive.uk/pvlive/api/v4/gsp/0?extra_fields=updated_gmt&start=2026-11-27T00:00:00&end=2026-12-27T23:30:00"
+    date: 2026-12-27
+gneiting:
+  type: web
+  author: ["Gneiting and Raftery"]
+  title: "strictly proper scoring rules"
+  url:
+    value: "https://apps.dtic.mil/sti/tr/pdf/ADA459827.pdf"
+    date: 2026-12-27
+etao:
+  type: web
+  author: ["Bittensor documentation"]
+  title: "Etao and emission splits"
+  url:
+    value: "https://www.bittensor.com/docs/guides/etao"
+    date: 2026-12-27
+subnets:
+  type: web
+  author: ["Bittensor documentation"]
+  title: "running a subnet"
+  url:
+    value: "https://www.bittensor.com/docs/guides/subnets"
+    date: 2026-12-27
+ocf:
+  type: web
+  author: ["Open Climate Fix"]
+  title: "GB national solar forecast"
+  url:
+    value: "https://www.openclimatefix.org/gb-national-solar-forecast"
+    date: 2026-12-27
+quartz:
+  type: web
+  author: ["Open Climate Fix"]
+  title: "open-source site forecast"
+  url:
+    value: "https://github.com/openclimatefix/open-source-quartz-solar-forecast"
+    date: 2026-12-27
+nowcast:
+  type: web
+  author: ["NESO"]
+  title: "solar nowcasting project"
+  url:
+    value: "https://www.neso.energy/about/innovation/our-innovation-projects/pv-nowcasting"
+    date: 2026-12-27
+forecastsolar:
+  type: web
+  author: ["Forecast.Solar"]
+  title: "pricing"
+  url:
+    value: "https://forecast.solar/pricing"
+    date: 2026-12-27
+cerc2024:
+  type: web
+  author: ["CERC"]
+  title: "Deviation Settlement Mechanism Regulations 2024"
+  url:
+    value: "https://cercind.gov.in/regulations/192-Noti.pdf"
+    date: 2026-12-27
+cercx:
+  type: web
+  author: ["CERC"]
+  title: "order 9/SM/2025 of 31 March 2026"
+  url:
+    value: "https://cercind.gov.in/2026/Orders/9-SM-2025.pdf"
+    date: 2026-12-27
+prayas:
+  type: web
+  author: ["Prayas (Energy Group)"]
+  title: "comments on deviation settlement, October 2025"
+  url:
+    value: "https://energy.prayaspune.org/images/pdf/CERC_suo-motu_proposal_on_X_for_RE-DSM_Prayas_comments_17-10-25.pdf"
+    date: 2026-12-27
+pvmag:
+  type: web
+  author: ["pv magazine India"]
+  title: "deviation rules in court, June 2026"
+  url:
+    value: "https://www.pv-magazine-india.com/2026/06/02/scheduling-discipline-at-a-judicial-crossroads-indias-evolving-deviation-settlement-mechanism/"
+    date: 2026-12-27
+reconnect:
+  type: web
+  author: ["REConnect Energy"]
+  title: "filing to CERC, 2022"
+  url:
+    value: "https://cercind.gov.in/2022/draft_reg/IEGC-Comments-2022/REConnect%20Energy.pdf"
+    date: 2026-12-27
+manikaran:
+  type: web
+  author: ["Manikaran Analytics"]
+  title: "Manikaran Analytics"
+  url:
+    value: "https://www.manikarananalytics.in/"
+    date: 2026-12-27
+openmeteo:
+  type: web
+  author: ["Open-Meteo"]
+  title: "historical forecast documentation"
+  url:
+    value: "https://open-meteo.com/en/docs/historical-forecast-api"
+    date: 2026-12-27
+pvterms:
+  type: web
+  author: ["Sheffield Solar"]
+  title: "PV_Live terms"
+  url:
+    value: "https://api.pvlive.uk/tandc"
+    date: 2026-12-27
+omterms:
+  type: web
+  author: ["Open-Meteo"]
+  title: "terms"
+  url:
+    value: "https://open-meteo.com/en/terms"
+    date: 2026-12-27
+ecmwf:
+  type: web
+  author: ["ECMWF"]
+  title: "open data"
+  url:
+    value: "https://www.ecmwf.int/en/forecasts/datasets/open-data"
+    date: 2026-12-27
+nesolicence:
+  type: web
+  author: ["NESO Open Data Licence"]
+  title: "NESO Open Data Licence"
+  url:
+    value: "https://www.neso.energy/data-portal/NESO-open-licence"
+    date: 2026-12-27

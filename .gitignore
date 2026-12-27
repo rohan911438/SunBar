@@ -1,0 +1,20 @@
+# Downloaded data and generated files
+/data/
+__pycache__/
+*.pyc
+*.pkl
+*.npy
+
+# Environments and local tool settings
+.venv/
+.claude/
+.bounty/
+
+# Secrets: never commit
+.env
+.env.*
+*.key
+*recovery*
+*mnemonic*
+*coldkey*
+*hotkey*

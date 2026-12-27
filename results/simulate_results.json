@@ -1,0 +1,26 @@
+{
+ "noise_mw": 54.3,
+ "copies": 20,
+ "window_days": 30,
+ "runs": {
+  "with_grouping": {
+   "weather_model": 20.0,
+   "no_weather_model": 3.3,
+   "echo_bar": 0.0,
+   "widened": 11.3,
+   "exact_copy": 0.0,
+   "noisy_copies": 0.0,
+   "withheld": 65.3
+  },
+  "without_grouping": {
+   "weather_model": 9.1,
+   "no_weather_model": 5.8,
+   "echo_bar": 0.0,
+   "widened": 14.1,
+   "exact_copy": 0.0,
+   "noisy_copies": 6.7,
+   "withheld": 64.2
+  }
+ },
+ "evaluations": 112
+}

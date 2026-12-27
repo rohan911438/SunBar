@@ -1,0 +1,80 @@
+{
+ "alphas": {
+  "1": 0.5,
+  "2": 0.34,
+  "4": 0.18,
+  "6": 0.08
+ },
+ "train_items": 29053,
+ "test_items": 32155,
+ "test_days": 362,
+ "leads": {
+  "1": {
+   "n": 8059,
+   "mae_neso": 686.6,
+   "mae_ratio": 577.4,
+   "mae_bar": 493.4,
+   "mae_model": 524.9,
+   "pin_bar": 171.5,
+   "pin_model": 179.2,
+   "skill": -4.5,
+   "skill_lo": -6.6,
+   "winter_skill": -2.9,
+   "winter_lo": -7.3,
+   "cover_bar": 75.2,
+   "cover_model": 54.2
+  },
+  "2": {
+   "n": 8028,
+   "mae_neso": 685.4,
+   "mae_ratio": 577.3,
+   "mae_bar": 538.8,
+   "mae_model": 555.3,
+   "pin_bar": 186.7,
+   "pin_model": 191.9,
+   "skill": -2.8,
+   "skill_lo": -4.9,
+   "winter_skill": 0.1,
+   "winter_lo": -4.9,
+   "cover_bar": 74.6,
+   "cover_model": 53.2
+  },
+  "4": {
+   "n": 8027,
+   "mae_neso": 670.3,
+   "mae_ratio": 558.0,
+   "mae_bar": 559.3,
+   "mae_model": 571.8,
+   "pin_bar": 192.8,
+   "pin_model": 198.9,
+   "skill": -3.2,
+   "skill_lo": -5.3,
+   "winter_skill": 1.6,
+   "winter_lo": -3.5,
+   "cover_bar": 74.9,
+   "cover_model": 52.7
+  },
+  "6": {
+   "n": 8041,
+   "mae_neso": 661.6,
+   "mae_ratio": 553.0,
+   "mae_bar": 560.3,
+   "mae_model": 572.5,
+   "pin_bar": 192.5,
+   "pin_model": 199.4,
+   "skill": -3.6,
+   "skill_lo": -5.7,
+   "winter_skill": -0.2,
+   "winter_lo": -5.0,
+   "cover_bar": 75.2,
+   "cover_model": 55.3
+  }
+ },
+ "capacity_mwp": {
+  "2024": 18025,
+  "2025": 20982
+ },
+ "items_per_day_dec": 12.557377049180328,
+ "items_per_day_jun": 30.3,
+ "weather_missing_pct": 3.7
+}
