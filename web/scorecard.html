@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sunbar · scorecard</title>
+  <meta name="theme-color" content="#070a12">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script type="module" src="js/scorecard.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav">
+    <a class="brand" href="./"><span class="sun-dot" aria-hidden="true"></span>Sunbar</a>
+    <a class="btn" href="./">Back to the story</a>
+  </header>
+  <main id="main" class="board">
+    <h1>Scorecard</h1>
+    <p class="lede">Every settled day, the bad ones included. Numbers come straight from the validator's ledger.</p>
+
+    <section aria-labelledby="now">
+      <h2 id="now">Latest round</h2>
+      <p class="note" id="round-note">Loading…</p>
+      <div class="scroll"><table id="latest">
+        <thead><tr><th scope="col">Hours ahead</th><th scope="col">Period (UTC)</th><th scope="col">q10</th><th scope="col">q50</th><th scope="col">q90</th><th scope="col">NESO</th><th scope="col">Bar</th><th scope="col">Outturn</th><th scope="col">Source</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <section aria-labelledby="daily">
+      <h2 id="daily">Daily error</h2>
+      <p class="note" id="day-note">Loading…</p>
+      <svg id="chart" viewBox="0 0 800 260" role="img" aria-label="Daily mean absolute error: served forecast against NESO and the bar"></svg>
+      <p class="legend"><span class="k served"></span>Served <span class="k bar"></span>Bar <span class="k neso"></span>NESO</p>
+      <div class="scroll"><table id="days">
+        <thead><tr><th scope="col">Day</th><th scope="col">Items</th><th scope="col">Served MAE</th><th scope="col">Bar MAE</th><th scope="col">NESO MAE</th><th scope="col">Inside range</th><th scope="col">From miners</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <p class="small" id="credits"></p>
+  </main>
+</body>
+</html>
