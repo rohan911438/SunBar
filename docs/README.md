@@ -50,7 +50,7 @@ flowchart TD
 | [BUSINESS](BUSINESS.md) | Market and go-to-market |
 | [ROADMAP](ROADMAP.md) | What is done and what is next |
 | [TRACK](TRACK.md) | Hackathon checklist and judging map |
-| [DISCLOSURE](DISCLOSURE.md) · [INVITE](INVITE.md) | Disclosure; invitation to miners |
+| [INVITE](INVITE.md) | Invitation to miners |
 
 ## Glossary
 

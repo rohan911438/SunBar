@@ -7,7 +7,6 @@ __pycache__/
 
 # Environments and local tool settings
 .venv/
-.claude/
 .bounty/
 
 # Secrets: never commit

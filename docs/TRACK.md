@@ -13,7 +13,6 @@
 | Live testnet subnet with NetUID | ✅ **806** |
 | Demo video | ✅ [Watch](https://youtu.be/OwT3zTIXj_E) |
 | Pitch or go-to-market summary | ✅ [PITCH](PITCH.md), [BUSINESS](BUSINESS.md), [whitepaper](https://sunbar-sable.vercel.app/Sunbar-whitepaper.pdf) |
-| Disclosure of pre-existing work | ✅ [DISCLOSURE](DISCLOSURE.md) |
 
 ## Judging weights and where to look
 

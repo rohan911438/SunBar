@@ -4,7 +4,7 @@
 
 [![Watch the pitch and demo](https://img.youtube.com/vi/OwT3zTIXj_E/maxresdefault.jpg)](https://youtu.be/OwT3zTIXj_E)
 
-**▶ <https://youtu.be/OwT3zTIXj_E>** · about 2 min 40 s · AI voiceover with captions
+**▶ <https://youtu.be/OwT3zTIXj_E>** · about 2 min 40 s · voiceover with captions
 
 | Part | Shows | Judging criterion |
 |---|---|---|

@@ -400,9 +400,7 @@ docs/         documentation
 whitepaper/   paper and its source
 ```
 
-## Disclosure and credits
-
-Written during the hackathon with AI assistance (Claude Code). See [docs/DISCLOSURE.md](docs/DISCLOSURE.md).
+## Credits
 
 Supported by National Energy SO Open Data. PV_Live data from Sheffield Solar (CC BY 4.0). Weather data by
 [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
