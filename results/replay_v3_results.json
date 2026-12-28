@@ -1,0 +1,314 @@
+{
+ "trials": [
+  {
+   "inputs": "one_blend",
+   "leaves": 7,
+   "min_leaf": 800,
+   "rounds": 500,
+   "shrink": 0.5,
+   "val_skill_by_lead": [
+    1.53,
+    1.33,
+    1.87,
+    0.95
+   ],
+   "val_mean": 1.42
+  },
+  {
+   "inputs": "one_blend",
+   "leaves": 7,
+   "min_leaf": 800,
+   "rounds": 500,
+   "shrink": 0.75,
+   "val_skill_by_lead": [
+    1.43,
+    1.4,
+    2.08,
+    0.55
+   ],
+   "val_mean": 1.36
+  },
+  {
+   "inputs": "one_blend",
+   "leaves": 7,
+   "min_leaf": 800,
+   "rounds": 500,
+   "shrink": 1.0,
+   "val_skill_by_lead": [
+    0.22,
+    0.52,
+    1.25,
+    -0.64
+   ],
+   "val_mean": 0.34
+  },
+  {
+   "inputs": "one_blend",
+   "leaves": 15,
+   "min_leaf": 500,
+   "rounds": 400,
+   "shrink": 0.5,
+   "val_skill_by_lead": [
+    2.45,
+    2.09,
+    2.75,
+    1.36
+   ],
+   "val_mean": 2.16
+  },
+  {
+   "inputs": "one_blend",
+   "leaves": 15,
+   "min_leaf": 500,
+   "rounds": 400,
+   "shrink": 0.75,
+   "val_skill_by_lead": [
+    2.2,
+    2.18,
+    3.03,
+    0.8
+   ],
+   "val_mean": 2.05
+  },
+  {
+   "inputs": "one_blend",
+   "leaves": 15,
+   "min_leaf": 500,
+   "rounds": 400,
+   "shrink": 1.0,
+   "val_skill_by_lead": [
+    0.65,
+    1.06,
+    2.22,
+    -0.84
+   ],
+   "val_mean": 0.77
+  },
+  {
+   "inputs": "one_blend",
+   "leaves": 15,
+   "min_leaf": 500,
+   "rounds": 800,
+   "shrink": 0.5,
+   "val_skill_by_lead": [
+    2.25,
+    2.11,
+    2.89,
+    1.35
+   ],
+   "val_mean": 2.15
+  },
+  {
+   "inputs": "one_blend",
+   "leaves": 15,
+   "min_leaf": 500,
+   "rounds": 800,
+   "shrink": 0.75,
+   "val_skill_by_lead": [
+    1.17,
+    1.44,
+    2.66,
+    0.18
+   ],
+   "val_mean": 1.36
+  },
+  {
+   "inputs": "one_blend",
+   "leaves": 15,
+   "min_leaf": 500,
+   "rounds": 800,
+   "shrink": 1.0,
+   "val_skill_by_lead": [
+    -1.54,
+    -0.81,
+    1.12,
+    -2.43
+   ],
+   "val_mean": -0.92
+  },
+  {
+   "inputs": "several_models",
+   "leaves": 7,
+   "min_leaf": 800,
+   "rounds": 500,
+   "shrink": 0.5,
+   "val_skill_by_lead": [
+    2.67,
+    2.7,
+    2.86,
+    1.41
+   ],
+   "val_mean": 2.41
+  },
+  {
+   "inputs": "several_models",
+   "leaves": 7,
+   "min_leaf": 800,
+   "rounds": 500,
+   "shrink": 0.75,
+   "val_skill_by_lead": [
+    2.75,
+    3.27,
+    3.45,
+    1.11
+   ],
+   "val_mean": 2.64
+  },
+  {
+   "inputs": "several_models",
+   "leaves": 7,
+   "min_leaf": 800,
+   "rounds": 500,
+   "shrink": 1.0,
+   "val_skill_by_lead": [
+    1.29,
+    2.43,
+    3.04,
+    0.03
+   ],
+   "val_mean": 1.7
+  },
+  {
+   "inputs": "several_models",
+   "leaves": 15,
+   "min_leaf": 500,
+   "rounds": 400,
+   "shrink": 0.5,
+   "val_skill_by_lead": [
+    3.1,
+    3.29,
+    3.33,
+    1.73
+   ],
+   "val_mean": 2.86
+  },
+  {
+   "inputs": "several_models",
+   "leaves": 15,
+   "min_leaf": 500,
+   "rounds": 400,
+   "shrink": 0.75,
+   "val_skill_by_lead": [
+    3.0,
+    3.69,
+    3.77,
+    1.42
+   ],
+   "val_mean": 2.97
+  },
+  {
+   "inputs": "several_models",
+   "leaves": 15,
+   "min_leaf": 500,
+   "rounds": 400,
+   "shrink": 1.0,
+   "val_skill_by_lead": [
+    1.41,
+    2.66,
+    3.01,
+    -0.02
+   ],
+   "val_mean": 1.77
+  },
+  {
+   "inputs": "several_models",
+   "leaves": 15,
+   "min_leaf": 500,
+   "rounds": 800,
+   "shrink": 0.5,
+   "val_skill_by_lead": [
+    3.16,
+    3.38,
+    3.56,
+    1.96
+   ],
+   "val_mean": 3.01
+  },
+  {
+   "inputs": "several_models",
+   "leaves": 15,
+   "min_leaf": 500,
+   "rounds": 800,
+   "shrink": 0.75,
+   "val_skill_by_lead": [
+    2.32,
+    3.34,
+    3.67,
+    1.14
+   ],
+   "val_mean": 2.62
+  },
+  {
+   "inputs": "several_models",
+   "leaves": 15,
+   "min_leaf": 500,
+   "rounds": 800,
+   "shrink": 1.0,
+   "val_skill_by_lead": [
+    -0.42,
+    1.45,
+    2.09,
+    -0.94
+   ],
+   "val_mean": 0.55
+  }
+ ],
+ "chosen_on_2024": {
+  "inputs": "several_models",
+  "leaves": 15,
+  "min_leaf": 500,
+  "rounds": 800,
+  "shrink": 0.5,
+  "val_skill_by_lead": [
+   3.16,
+   3.38,
+   3.56,
+   1.96
+  ],
+  "val_mean": 3.01
+ },
+ "best_one_blend_on_2024": {
+  "inputs": "one_blend",
+  "leaves": 15,
+  "min_leaf": 500,
+  "rounds": 400,
+  "shrink": 0.5,
+  "val_skill_by_lead": [
+   2.45,
+   2.09,
+   2.75,
+   1.36
+  ],
+  "val_mean": 2.16
+ },
+ "leads_2025": {
+  "1": {
+   "n": 7815,
+   "skill": 7.44,
+   "skill_lo": 6.68,
+   "winter_skill": 5.91,
+   "winter_lo": 4.49
+  },
+  "2": {
+   "n": 7782,
+   "skill": 7.99,
+   "skill_lo": 7.24,
+   "winter_skill": 5.38,
+   "winter_lo": 3.84
+  },
+  "4": {
+   "n": 7781,
+   "skill": 7.66,
+   "skill_lo": 6.82,
+   "winter_skill": 4.28,
+   "winter_lo": 2.92
+  },
+  "6": {
+   "n": 7792,
+   "skill": 6.87,
+   "skill_lo": 6.08,
+   "winter_skill": 3.55,
+   "winter_lo": 2.2
+  }
+ }
+}
