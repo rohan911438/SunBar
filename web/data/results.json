@@ -33,12 +33,22 @@
   {
    "name": "Shift by 100 MW",
    "detail": "Copy and add a constant.",
-   "share_pct": 30.1
+   "share_pct": 0.0
+  },
+  {
+   "name": "Blend with the public forecast",
+   "detail": "Copy, then mix 30% of the public forecast in.",
+   "share_pct": 12.1
+  },
+  {
+   "name": "Shift at midday only",
+   "detail": "Copy and add 150 MW from 10:00 to 14:00 UTC.",
+   "share_pct": 11.6
   }
  ],
  "honest": {
-  "weather_model": 54.1,
+  "weather_model": 58.9,
   "no_weather_model": 0.0,
-  "withheld": 15.8
+  "withheld": 17.4
  }
 }

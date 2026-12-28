@@ -12,6 +12,8 @@ ATTACKS = (
     ("noisy_copies", "20 noisy copies", "Flood the subnet with slightly shaken clones."),
     ("widened", "Stretch the range", "Copy the median, widen the range by 200 MW each side."),
     ("shifted", "Shift by 100 MW", "Copy and add a constant."),
+    ("blended", "Blend with the public forecast", "Copy, then mix 30% of the public forecast in."),
+    ("midday_shift", "Shift at midday only", "Copy and add 150 MW from 10:00 to 14:00 UTC."),
 )
 
 
