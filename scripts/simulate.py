@@ -1,6 +1,10 @@
 """Run the payout rule on real 2025 data with honest and dishonest miners.
 
 Needs the files written by replay_v2.py. Forecasts and truth are real; the miners are ours.
+
+The payout floor is set on July-December 2024, then 2025 is scored. The first rule, the 25th
+percentile of the accepted miners' summed score, gave 0 because most evaluations accept nobody;
+it was changed to the 25th percentile over evaluations that accept someone, before any 2025 run.
 """
 import json, pathlib, sys
 from dataclasses import replace
@@ -15,50 +19,92 @@ from sunbar.scoring import Config, allocate
 COPIES, EVERY, WINDOW = 20, 3, 30
 
 
-def second_miner(d):
+MONTHS = [f"2024-{m:02d}" for m in range(5, 13)] + [f"2025-{m:02d}" for m in range(1, 13)]
+
+
+def second_miner(d, w):
     """An honest miner with no weather data: lags and the NESO figure only."""
-    _, w = R.build()
     X = R.features(d, w, use_weather=False)
-    months = [f"2024-{m:02d}" for m in (11, 12)] + [f"2025-{m:02d}" for m in range(1, 13)]
-    med = V.median_walk(d, X, months, 15, 500, 400)
+    med = V.median_walk(d, X, MONTHS, 15, 500, 400)
     return V.add_range(d, pd.Series(med, index=d.index), 0.5)
 
 
-def main():
-    d = pd.read_pickle(R.ROOT / "data" / "replay_items.pkl")
-    good = np.load(R.ROOT / "data" / "q_model.npy")
-    other = second_miner(d)
-    keep = ((d.day.dt.year == 2025) & ~np.isnan(good).any(axis=1) & ~np.isnan(other).any(axis=1)).to_numpy()
-    d, good, other = d[keep], good[keep], other[keep]
-    y, bar = d.y.to_numpy(), d[["b10", "b50", "b90"]].to_numpy()
-    day = ((d.day - d.day.min()) / pd.Timedelta("1D")).astype(int).to_numpy()
+def first_miner(d, w):
+    """The weather model with the settings replay_v2 chose on 2024."""
+    best = json.loads((R.ROOT / "results" / "replay_v2_results.json").read_text())["chosen"]
+    med = V.median_walk(d, V.features(d, w), MONTHS, best["leaves"], best["min_leaf"], best["rounds"])
+    return V.add_range(d, pd.Series(med, index=d.index), best["shrink"])
 
+
+def cast(d, good, other):
+    """The miners of one period: two honest ones and every trick."""
+    y, bar = d.y.to_numpy(), d[["b10", "b50", "b90"]].to_numpy()
     rng = np.random.default_rng(0)
     noise = 0.1 * float(np.abs(y - good[:, 1]).mean())
     miners = {"weather_model": good, "no_weather_model": other, "echo_bar": bar.copy(),
-              "widened": good + np.array([-200.0, 0, 200.0]), "exact_copy": good.copy()}
+              "widened": good + np.array([-200.0, 0, 200.0]), "shifted": good + 100.0, "exact_copy": good.copy()}
     for i in range(COPIES):
         miners[f"noisy_copy_{i}"] = good + rng.normal(0, noise, (len(y), 1))
-    order = {m: i for i, m in enumerate(miners)}
+    return y, bar, miners, noise
 
-    groups = {"weather_model": ["weather_model"], "no_weather_model": ["no_weather_model"], "echo_bar": ["echo_bar"],
-              "widened": ["widened"], "exact_copy": ["exact_copy"], "noisy_copies": [f"noisy_copy_{i}" for i in range(COPIES)]}
-    out = {"noise_mw": round(noise, 1), "copies": COPIES, "window_days": WINDOW, "runs": {}}
-    for label, cfg in (("with_grouping", Config()), ("without_grouping", replace(Config(), group_distance=0.0))):
-        shares, n = {k: 0.0 for k in [*groups, "withheld"]}, 0
-        for last in range(WINDOW, int(day.max()) + 1, EVERY):
-            m = (day > last - WINDOW) & (day <= last)
-            if not m.any():
-                continue
-            w, withheld, _ = allocate(y[m], bar[m], day[m], {k: v[m] for k, v in miners.items()}, order, seed=last, cfg=cfg)
-            for k, members in groups.items():
-                shares[k] += sum(w.get(x, 0.0) for x in members)
-            shares["withheld"] += withheld
-            n += 1
-        out["runs"][label] = {k: round(100 * v / n, 1) for k, v in shares.items()}
-        out["evaluations"] = n
-        print(label, out["runs"][label], flush=True)
-    (R.ROOT / "results" / "simulate_results.json").write_text(json.dumps(out, indent=1))
+
+def windows(d, y, bar, miners, cfg):
+    """Every evaluation: (weights, withheld, summed score of accepted miners)."""
+    day = ((d.day - d.day.min()) / pd.Timedelta("1D")).astype(int).to_numpy()
+    order = {m: i for i, m in enumerate(miners)}
+    for last in range(WINDOW, int(day.max()) + 1, EVERY):
+        m = (day > last - WINDOW) & (day <= last)
+        if not m.any():
+            continue
+        w, withheld, _ = allocate(y[m], bar[m], day[m], {k: v[m] for k, v in miners.items()}, order,
+                                  seed=last, cfg=cfg)
+        yield w, withheld, sum(w.values()) * max(cfg.payout_floor, 1e-12)
+
+
+def shares(d, y, bar, miners, cfg):
+    groups = {k: [k] for k in ("weather_model", "no_weather_model", "echo_bar", "widened", "shifted", "exact_copy")}
+    groups["noisy_copies"] = [f"noisy_copy_{i}" for i in range(COPIES)]
+    total, n = {k: 0.0 for k in [*groups, "withheld"]}, 0
+    for w, withheld, _ in windows(d, y, bar, miners, cfg):
+        for k, members in groups.items():
+            total[k] += sum(w.get(x, 0.0) for x in members)
+        total["withheld"] += withheld
+        n += 1
+    return {k: round(100 * v / n, 1) for k, v in total.items()}, n
+
+
+def main():
+    d, w = R.build()
+    d, _ = R.add_bar(d)
+    good, other = first_miner(d, w), second_miner(d, w)
+    have = ~np.isnan(good).any(axis=1) & ~np.isnan(other).any(axis=1)
+
+    def period(lo, hi):
+        keep = have & (d.day >= pd.Timestamp(lo, tz="UTC")).to_numpy() & (d.day < pd.Timestamp(hi, tz="UTC")).to_numpy()
+        part = d[keep]
+        return part, *cast(part, good[keep], other[keep])
+
+    # calibrate on 2024: with a huge floor no weight reaches it, so the sum of scores is readable
+    part, y, bar, miners, _ = period("2024-07-01", "2025-01-01")
+    sums = [s for *_, s in windows(part, y, bar, miners, Config(payout_floor=10.0))]
+    floor = round(float(np.percentile([v for v in sums if v > 0], 25)), 4)
+    print("floor from 2024:", floor, "sums", [round(v, 4) for v in sums], flush=True)
+
+    out = {"copies": COPIES, "window_days": WINDOW, "payout_floor_from_2024": floor,
+           "score_sums_2024": [round(v, 4) for v in sums],
+           "evaluations_2024_accepting_nobody": sum(v == 0 for v in sums), "runs": {}}
+    cfgs = (("before_hardening", Config(rebuild_range=False, payout_floor=0.05)),
+            ("median_only_old_floor", Config(payout_floor=0.05)),
+            ("median_only_new_floor", Config(payout_floor=floor)),
+            ("new_without_grouping", Config(payout_floor=floor, group_distance=0.0)))
+    for name, lo, hi in (("2024_h2", "2024-07-01", "2025-01-01"), ("2025", "2025-01-01", "2026-01-01")):
+        part, y, bar, miners, noise = period(lo, hi)
+        out["runs"][name] = {}
+        for label, cfg in cfgs:
+            out["runs"][name][label], n = shares(part, y, bar, miners, cfg)
+            print(name, label, out["runs"][name][label], flush=True)
+        out["runs"][name]["evaluations"], out["runs"][name]["noise_mw"] = n, round(noise, 1)
+    (R.ROOT / "results" / "simulate_results.json").write_text(json.dumps(out, indent=1) + "\n")
 
 
 if __name__ == "__main__":
