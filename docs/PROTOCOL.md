@@ -38,7 +38,7 @@ Built in `sunbar/validator.py`.
 ## Sealing on chain (measured)
 Spike run on a **local** chain, runtime spec 603 (the same as testnet on 28 Dec). Raw results:
 [`chain_spike_local.json`](../results/chain_spike_local.json), [`chain_limits_local.json`](../results/chain_limits_local.json).
-**Not yet repeated on testnet.**
+The limits have not been re-measured on testnet; the commit, read and reveal round trip works on subnet 806.
 
 | Question | Result |
 |---|---|

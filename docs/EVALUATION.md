@@ -82,4 +82,4 @@ those months it paid noisy copies 10 to 18%.
 ## Next
 1. Test satellite data.
 2. Test edits that depend on the weather, which the rule does not recognise.
-3. Measure on live rounds once the subnet is on testnet.
+3. Measure on live rounds from testnet subnet 806.

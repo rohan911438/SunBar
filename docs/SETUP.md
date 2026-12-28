@@ -1,6 +1,6 @@
 # Setup
 
-Linux or WSL (Windows is not supported natively by Bittensor). Python 3.11 or newer.
+Linux or WSL (Windows is not supported natively by Bittensor). Python 3.12 or newer.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate

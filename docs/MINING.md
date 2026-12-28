@@ -1,6 +1,6 @@
 # Run a Sunbar miner
 
-About 30 minutes, most of it downloading. Linux or WSL2 (Windows is not supported natively), Python 3.11+,
+About 30 minutes, most of it downloading. Linux or WSL2 (Windows is not supported natively), Python 3.12+,
 4 GB of free memory, 3 GB of disk.
 
 > **Testnet only.** Sunbar is **subnet 806** on testnet.

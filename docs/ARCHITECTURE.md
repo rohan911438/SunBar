@@ -23,11 +23,11 @@ NESO forecast, PV_Live outturn            weather (miner's choice)
 | Chain adapter | Timelock, commit, read at a block, set weights | `sunbar/chain.py` | Built, run on a local chain |
 | Validator and ledger | Take, open, settle, score, replay | `sunbar/validator.py`, `sunbar/ledger.py` | Built, tested |
 | Collector | Append-only hashed snapshots | `sunbar/collector.py` | Built, running |
-| Feed and website | `GET /solar`, `GET /scorecard`, pages | `sunbar/feed.py`, `web/` | Built, not hosted |
+| Feed and website | `GET /solar`, `GET /scorecard`, pages | `sunbar/feed.py`, `web/` | Built; hosted on Vercel and Render |
 | Attack miners | Test our own subnet | `sunbar/attacks.py` | Built |
 
 "Local chain" means a subtensor node in Docker with runtime spec 603. Since 28 December the miner and
-validator also run on **testnet subnet 806**.
+validator run on **testnet subnet 806**, hosted as one process (`deploy/node.py`).
 
 ## Why a subnet
 
