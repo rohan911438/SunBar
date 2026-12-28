@@ -16,7 +16,7 @@ ATTACKS = (
 
 
 def build():
-    replay = json.loads((RES / "replay_v2_results.json").read_text())["leads"]
+    replay = json.loads((RES / "replay_v3_results.json").read_text())["leads_2025"]
     sim = json.loads((RES / "simulate_results.json").read_text())["runs"]["2025"]["median_only_new_floor"]
     one = replay["1"]
     skills = [v["skill"] for v in replay.values()]

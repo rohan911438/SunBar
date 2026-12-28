@@ -2,11 +2,11 @@
  "mae_1h": {
   "neso": 702.3,
   "bar": 502.1,
-  "model": 496.2
+  "model": 471.1
  },
  "skill": {
-  "min": 1.4,
-  "max": 2.66,
+  "min": 6.87,
+  "max": 7.99,
   "pass_mark": 3.0
  },
  "attacks": [

@@ -87,7 +87,7 @@ function drawCards(attacks) {
 fetch("data/results.json").then((r) => r.json()).then((d) => {
   drawBars(d.mae_1h);
   drawCards(d.attacks);
-  $("#mark").textContent = `Skill beyond the bar: ${d.skill.min}% to ${d.skill.max}%. Our own pass mark, set in advance, is ${d.skill.pass_mark}%, so it is ${d.skill.max >= d.skill.pass_mark ? "met" : "not met yet"}.`;
+  $("#mark").textContent = `Skill beyond the bar: ${d.skill.min}% to ${d.skill.max}%. Our own pass mark, set in advance, is ${d.skill.pass_mark}%, so it is ${d.skill.max >= d.skill.pass_mark ? "met" : "not met yet"}. 2025 had been looked at before this run.`;
 }).catch(() => { $("#mark").textContent = "Results file not available."; });
 
 const set = (key, text) => { $(`#ticker [data-t="${key}"]`).textContent = text; };
