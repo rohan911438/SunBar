@@ -90,5 +90,34 @@ class Feed(unittest.TestCase):
                 urllib.request.urlopen(request, timeout=10)
 
 
+class Corrected(unittest.TestCase):
+    """What is served must be what was scored, not the raw numbers a miner sent."""
+
+    def test_a_miner_sending_a_tenth_is_served_corrected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            world = World()
+            ledger = Ledger(f"{tmp}/l.db")
+            val = V.Validator(world.chain, ledger, 1, ALPHAS)
+            n = world.chain.register("tenth")
+            rng = np.random.default_rng(1)
+
+            def tenth(b):
+                return {lead: tuple(v / 10 for v in q) for lead, q in world.answer(b, 100, rng).items()}
+
+            run = val.set_weights(play(world, val, {n: tenth}))
+            self.assertIn("tenth", run["weights"])
+            ledger.close()
+            db = feed.connect(f"{tmp}/l.db")
+            when = run["run_at"]
+            row = db.execute("SELECT i.*, f.q50 raw FROM items i JOIN forecasts f ON f.boundary=i.boundary"
+                             " AND f.lead=i.lead ORDER BY i.boundary DESC LIMIT 1").fetchone()
+            db.execute("SELECT 1")
+            served = feed.served(db, row["boundary"], row["lead"], (row["b10"], row["b50"], row["b90"]), at=when)
+            db.close()
+            self.assertEqual(served[3], 1)
+            self.assertLess(abs(served[1] - row["y"]), 0.2 * row["y"])
+            self.assertGreater(abs(row["raw"] - row["y"]), 0.8 * row["y"])
+
+
 if __name__ == "__main__":
     unittest.main()

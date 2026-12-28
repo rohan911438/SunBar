@@ -15,7 +15,10 @@ from datetime import datetime, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
+import numpy as np
+
 from . import bar as B
+from . import scoring
 from . import rounds
 from .collector import Store
 
@@ -35,22 +38,37 @@ def connect(path):
 
 
 def accepted_at(db, t):
-    """Miners holding weight in the newest run made at or before t: no hindsight."""
-    run = db.execute("SELECT weights FROM runs WHERE run_at<=? ORDER BY run_at DESC LIMIT 1", (t,)).fetchone()
-    return [h for h, w in json.loads(run["weights"]).items() if w > 0] if run else []
+    """{miner: correction or None} for those holding weight in the newest run made at or before t."""
+    run = db.execute("SELECT weights, detail FROM runs WHERE run_at<=? ORDER BY run_at DESC LIMIT 1",
+                     (t,)).fetchone()
+    if not run:
+        return {}
+    fitted = json.loads(run["detail"]).get("calibration", {})
+    return {h: fitted.get(h) for h, w in json.loads(run["weights"]).items() if w > 0}
 
 
-def served(db, boundary, lead, bar):
-    """(q10, q50, q90, miners used): the mean of accepted miners, else the bar."""
-    miners = accepted_at(db, rounds.Round(boundary).reveal)
+def served(db, boundary, lead, bar, at=None):
+    """(q10, q50, q90, miners used): the mean of the accepted miners' corrected forecasts, else the bar.
+
+    at: which weights to use; by default those that existed when the round opened (no hindsight).
+    """
+    miners = accepted_at(db, rounds.Round(boundary).reveal if at is None else at)
     rows = []
     if miners:
         marks = ",".join("?" * len(miners))
-        rows = db.execute(f"SELECT q10, q50, q90 FROM forecasts WHERE boundary=? AND lead=? AND hotkey IN ({marks})",
-                          (boundary, lead, *miners)).fetchall()
+        rows = db.execute(f"SELECT hotkey, q10, q50, q90 FROM forecasts WHERE boundary=? AND lead=?"
+                          f" AND hotkey IN ({marks})", (boundary, lead, *miners)).fetchall()
     if not rows:
         return (*bar, 0)
-    return (*(sum(r[c] for r in rows) / len(rows) for c in ("q10", "q50", "q90")), len(rows))
+    out = []
+    for r in rows:
+        fitted = miners[r["hotkey"]]
+        if fitted is None:
+            out.append((r["q10"], r["q50"], r["q90"]))
+        else:
+            out.append(scoring.apply_calibration(np.array(fitted[0]), np.array(fitted[1]),
+                                                 np.array([bar], dtype="float64"), np.array([r["q50"]]))[0])
+    return (*(float(v) for v in np.mean(out, axis=0)), len(rows))
 
 
 def solar(db, now, store=None):

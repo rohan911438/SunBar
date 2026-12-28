@@ -123,7 +123,10 @@ class Validator:
         weights, withheld, diag = scoring.allocate(y, bar, day, forecasts, registered, seed=seed,
                                                    cfg=self.cfg, owner=owners)
         detail = {"items": len(items), "miners": len(forecasts), "skill_lo": diag["skill_lo"],
-                  "groups": diag["groups"]}
+                  "groups": diag["groups"],
+                  # how to correct each paid miner's next median; the feed serves exactly this
+                  "calibration": {m: [b.tolist(), e.tolist()] for m, (b, e) in diag["calibration"].items()
+                                  if m in weights}}
         return {"run_at": now, "seed": seed, "weights": weights, "withheld": withheld,
                 "owners": sorted(owners), "detail": detail}
 
