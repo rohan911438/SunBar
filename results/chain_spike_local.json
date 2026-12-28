@@ -1,0 +1,19 @@
+{
+ "runtime_spec": 603,
+ "netuid": 2,
+ "plaintext_bytes": 63,
+ "ciphertext_bytes": 317,
+ "commit_fee_payer": "hotkey signature accepted, hotkey balance not required",
+ "read_back_equals_sent": true,
+ "opens_early": false,
+ "overwrite_replaces": true,
+ "old_block_still_shows_first": true,
+ "commit_limit_error": "reveal moment is not in the future (round 35207261, but the beacon is already at round 35207264)",
+ "commits_in_a_row": 7,
+ "max_space": 3100,
+ "tempo": 360,
+ "decrypted_equals_sent": true,
+ "copy_rejected": "sealed by a different key",
+ "chain_reveals_by_itself": true,
+ "revealed_history_entries": 1
+}
