@@ -146,3 +146,7 @@ footer { padding: 5rem var(--pad) 2rem; border-top: 1px solid var(--edge); backg
 .k.bar { background: #7ad7ff; }
 .k.neso { background: #8b93a8; }
 .board .small { margin-top: 3rem; }
+
+/* keep headings readable where the sun passes behind them */
+.panel h2, .panel .lede, .panel .eyebrow, .round h2, .cta h2, .steps h3, .steps p { text-shadow: 0 0 18px var(--night), 0 0 6px var(--night); }
+main { overflow-x: clip; }
