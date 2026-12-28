@@ -241,11 +241,11 @@ Representatives are then considered in order of their skill on days before $D$. 
   4: #h(0.6em) *for* $m in P$, ordered by skill on days before $D$ *do* \
   5: #h(2.2em) *if* $underline(M)_m > 0.003$ *then* $A <- A union {m}$; #h(0.5em) $s_m <- underline(M)_m$ \
   6: #h(0.6em) *end for* \
-  7: #h(0.6em) $W_m <- s_m slash max(sum_(k in A) s_k, 0.013)$ for $m in A$ \
+  7: #h(0.6em) $W_m <- s_m slash max(sum_(k in A) s_k, 0.0145)$ for $m in A$ \
   8: #h(0.6em) owner weight $<- 1 - sum_(m in A) W_m$ #h(1em) (withheld from miners)
 ]
 
-The floor of 0.013 prevents a single negligible gain from absorbing the whole miner share. For instance, two accepted scores of 0.008 and 0.002 yield weights of 0.62 and 0.15, and the remaining 0.23 is withheld. The floor was set on July to December 2024 as the 25th percentile of the accepted scores' sum over evaluations that accepted someone. The owner's own hotkeys are excluded from grouping, from $A$ and from payment. All constants are provisional.
+The floor of 0.0145 prevents a single negligible gain from absorbing the whole miner share. For instance, two accepted scores of 0.008 and 0.002 yield weights of 0.55 and 0.14, and the remaining 0.31 is withheld. The floor was set on July to December 2024 as the 25th percentile of the accepted scores' sum over evaluations that accepted someone. The owner's own hotkeys are excluded from grouping, from $A$ and from payment. All constants are provisional.
 
 #figure(
   canvas(46pt, {
@@ -285,14 +285,14 @@ The second statement covers exact copies only. An adversary adds noise, and then
   caption: [Toy simulation, synthetic data: shares of the miner reward in per cent. The last four columns apply grouping. Noise is in units of the original model's error.],
 ) <tab-sim>
 
-@tab-attack summarises the remaining attacks. A replay of the reward rule on real 2025 data, with every miner run by us, paid an echo, an exact copy and a widened copy nothing, and 20 noisy copies 0.6%. *A copy of a model shifted by 100 MW was paid 16.7%, and this remains open.* The network attacks have been exercised against the validator code on a simulated chain only.
+@tab-attack summarises the remaining attacks. A replay of the reward rule on real 2025 data, with every miner run by us, paid an echo, an exact copy and a widened copy nothing, and 20 noisy copies nothing. *A copy of a model shifted by 100 MW was paid 30.1%, and this remains open: the better the copied model, the more the copy earned.* The network attacks have been exercised against the validator code on a simulated chain only.
 
 #figure(
   booktabs((1.1fr, 1.3fr, 1.1fr), ([Attack], [Defence], [Residual weakness]),
     [Copying another ciphertext], [Author and round sealed inside], [None identified],
     [Committing after the close], [Entries read at $C$ with expected reveal round], [Depends on the validator seeing block $C$],
     [Widening the interval], [Only the median is scored], [None identified],
-    [Shifting a copied median], [Errors are calibrated by the validator], [*Open:* paid 16.7% in replay],
+    [Shifting a copied median], [Errors are calibrated by the validator], [*Open:* paid 30.1% in replay],
     [Skipping hard periods], [80% daily coverage], [Selective abstention remains possible],
     [Copying earlier revealed forecasts], [Only added accuracy is paid], [A follower that adds value is paid],
     [Choosing a random seed], [Seed bound to a named block], [None identified],
@@ -381,7 +381,7 @@ Over daylight items in 2025 the NESO figure averaged about 8% below PV_Live. Par
 
 The reference model is deliberately small: a gradient-boosted correction to the bar's median, applied at half strength, with a range taken from its own errors. Its inputs include day-old radiation forecasts from five weather models. Settings, and the decision to use these inputs, were fixed on July to December 2024.
 
-*What did not work.* Our first model, which predicted all three quantiles directly, was 2.8% to 4.5% _worse_ than the bar. A second, with a single blended weather input, reached 1.4% to 2.7% and missed our 3% condition. The model reported here is the third to be tried on 2025, so the figures should be read as optimistic. The gain is also larger than on the 2024 selection window (mean 3.0%), for reasons we have not tested. The replay uses revised outturn, which is cleaner than what is available live, and the payout simulation was run with the second model.
+*What did not work.* Our first model, which predicted all three quantiles directly, was 2.8% to 4.5% _worse_ than the bar. A second, with a single blended weather input, reached 1.4% to 2.7% and missed our 3% condition. The model reported here is the third to be tried on 2025, so the figures should be read as optimistic. The gain is also larger than on the 2024 selection window (mean 3.0%), for reasons we have not tested. The replay uses revised outturn, which is cleaner than what is available live, and the payout simulation uses the same model.
 
 = Why the design can work
 
