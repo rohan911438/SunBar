@@ -23,7 +23,7 @@
   {
    "name": "20 noisy copies",
    "detail": "Flood the subnet with slightly shaken clones.",
-   "share_pct": 0.6
+   "share_pct": 0.0
   },
   {
    "name": "Stretch the range",
@@ -33,12 +33,12 @@
   {
    "name": "Shift by 100 MW",
    "detail": "Copy and add a constant.",
-   "share_pct": 16.7
+   "share_pct": 30.1
   }
  ],
  "honest": {
-  "weather_model": 35.1,
-  "no_weather_model": 8.8,
-  "withheld": 38.8
+  "weather_model": 54.1,
+  "no_weather_model": 0.0,
+  "withheld": 15.8
  }
 }
