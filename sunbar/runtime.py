@@ -45,6 +45,8 @@ class MinerLoop(Collecting):
 
     def forecast(self, targets):
         """The model's quantiles, or the bar if anything it needs is missing. Never silent."""
+        if self.predictor is None:                   # a bar-only miner, on purpose
+            return model.bar_as_forecast(targets), "bar"
         try:
             out = self.predictor.predict(targets, self.weather())
             if not all(math.isfinite(v) for q in out.values() for v in q):
