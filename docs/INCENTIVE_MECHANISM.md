@@ -5,17 +5,23 @@
 ## 1. The bar
 NESO's forecast, scaled by the last 14 days' actual/forecast ratio, plus a fitted share of the latest error. Its range comes from the last 60 days of errors, scaled by the forecast level.
 
-## 2. Loss and skill
+## 2. Only the median is taken from a miner
+The validator builds every q10, q50 and q90 from the miner's submitted median and that median's own past
+errors (measured in units of the bar's width, earlier days only). **The bar is calibrated the same way.**
+So stretching, narrowing or shifting someone else's forecast gains nothing, and echoing the bar gains
+nothing. A miner's own q10 and q90 are recorded but not scored.
+
+## 3. Loss and skill
 - Pinball loss averaged over q10, q50, q90.
 - Skill `S = 1 - weighted loss / weighted bar loss`, day weights with a 4-day half-life.
 - `S_lo` = 20th percentile over 1,000 resamples of whole days.
 - A missing answer scores as the bar.
 
-## 3. Payout
+## 4. Payout
 1. **Eligible:** `S_lo > 0.005`, 5+ scored days, 80%+ coverage each day.
 2. **Group** near-identical miners (mean quantile gap < 0.08 x bar width), oldest first. One representative per group.
 3. **Accept** a representative only if adding it to the average of accepted forecasts improves the loss (lower bound > 0.003).
-4. `weight = score / max(sum of scores, 0.05)`. The rest goes to the owner key and is **withheld**.
+4. `weight = score / max(sum of scores, floor)`. The rest goes to the owner key and is **withheld**.
 
 Owner hotkeys are never grouped, combined or paid. All constants are provisional.
 
