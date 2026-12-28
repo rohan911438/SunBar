@@ -53,5 +53,28 @@ class Attacks(unittest.TestCase):
         self.assertEqual(stolen, 0.0)
 
 
+class BiasedBar(unittest.TestCase):
+    """A real bar is sometimes off in one direction. Fixing that must not be free money."""
+
+    def setUp(self):
+        _, self.y, self.day, bar, a, _ = world()
+        self.bar, self.a = bar + 250.0, narrow(a)
+
+    def test_echo_earns_nothing(self):
+        w, _, _ = allocate(self.y, self.bar, self.day, {"echo": self.bar.copy()}, {"echo": 0})
+        self.assertEqual(w, {})
+
+    def test_shifted_echo_earns_nothing(self):
+        w, _, _ = allocate(self.y, self.bar, self.day, {"echo": self.bar - 150.0}, {"echo": 0})
+        self.assertLess(w.get("echo", 0.0), 0.02)
+
+    def test_shifted_copy_earns_nothing(self):
+        for by in (-200, 200):
+            with self.subTest(by=by):
+                w, _, _ = allocate(self.y, self.bar, self.day, {"a": self.a, "copy": self.a + by}, {"a": 0, "copy": 1})
+                self.assertLess(w.get("copy", 0.0), 0.02)
+                self.assertIn("a", w)
+
+
 if __name__ == "__main__":
     unittest.main()
