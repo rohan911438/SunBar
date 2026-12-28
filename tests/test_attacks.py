@@ -122,5 +122,51 @@ class CopiesThatMoveTheMedian(unittest.TestCase):
         self.assertEqual(w, {})
 
 
+class CopiesExplainedByPublicThings(unittest.TestCase):
+    """Copy, then edit using only what everyone knows: the bar, the time of day, the horizon."""
+
+    def setUp(self):
+        self.y, self.day, self.bar, self.a = solar_world(per_day=48)
+        n = len(self.y)
+        self.slot, self.lead = np.arange(n) % 48, (np.arange(n) // 48) % 4
+        self.factors = np.column_stack([np.eye(48)[self.slot], np.eye(4)[self.lead][:, 1:]])
+
+    def check(self, copy, **others):
+        miners = {"a": self.a, "copy": copy, **others}
+        order = {m: i for i, m in enumerate(miners)}
+        w, _, _ = allocate(self.y, self.bar, self.day, miners, order, factors=self.factors)
+        self.assertLess(w.get("copy", 0.0), 0.02)
+        self.assertIn("a", w)
+
+    def shift_when(self, mask, by=200.0):
+        return self.a + by * mask[:, None]
+
+    def test_blends_with_the_bar(self):
+        for share in (0.3, 0.5, 0.7, 0.9):
+            with self.subTest(share=share):
+                self.check(share * self.a + (1 - share) * self.bar)
+
+    def test_shifted_at_some_hours(self):
+        for lo, hi in ((20, 28), (10, 16), (30, 48)):
+            with self.subTest(slots=(lo, hi)):
+                self.check(self.shift_when((self.slot >= lo) & (self.slot < hi)))
+
+    def test_shifted_at_some_horizons(self):
+        self.check(self.shift_when(self.lead == 0))
+
+    def test_two_edits_at_once(self):
+        self.check(0.7 * self.shift_when((self.slot >= 20) & (self.slot < 28)) + 0.3 * self.bar)
+
+    def test_independent_miner_is_still_paid(self):
+        rng = np.random.default_rng(5)
+        size = (self.bar[:, 2] - self.bar[:, 0]) / 1200
+        other = self.bar.copy()
+        other += (self.y - self.bar[:, 1] + rng.normal(0, 250, len(self.y)) * size)[:, None] * 0.6
+        miners = {"a": self.a, "other": other}
+        w, _, d = allocate(self.y, self.bar, self.day, miners, {"a": 0, "other": 1}, factors=self.factors)
+        self.assertIn("other", w)
+        self.assertEqual(d["derived"], [])
+
+
 if __name__ == "__main__":
     unittest.main()
