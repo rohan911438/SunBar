@@ -33,3 +33,19 @@ The whole message is rejected for a wrong length, version, netuid, hotkey or rou
 - A missed close voids the round for everyone.
 - Use only NESO files fetched before the close.
 - Void an item if outturn is missing after 24 h, NESO is below 200 MW, or the actual is impossible.
+
+## Sealing on chain (measured)
+Spike run on a **local** chain, runtime spec 603 (the same as testnet on 28 Dec). Raw results:
+[`chain_spike_local.json`](../results/chain_spike_local.json), [`chain_limits_local.json`](../results/chain_limits_local.json).
+**Not yet repeated on testnet.**
+
+| Question | Result |
+|---|---|
+| Sealed, read back at a chosen block, opened after the drand round | Decrypted bytes equal the sent bytes |
+| Open before the reveal round | Not possible |
+| Another hotkey posts the same ciphertext | `decode` rejects it: sealed by a different key |
+| Overwrite before the reveal | Latest write replaces it; the earlier block still shows the first |
+| Size | 63 bytes of message, 317 bytes of ciphertext |
+| Commits per epoch (360 blocks) | 9, limited by 3100 bytes of space; Sunbar needs about 2.4 |
+| Signer | The miner **hotkey**, with a balance of 0 |
+| Reveal | The chain also reveals the entry by itself, so the validator reads at the close block |
