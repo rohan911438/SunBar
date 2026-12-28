@@ -8,9 +8,9 @@ Share of the miner reward on real 2025 data ([EVALUATION.md](EVALUATION.md)); pi
 |---|---|---|
 | Echo the bar | The bar is calibrated like a miner | 0% |
 | Exact copy of a model | Same group, one place | 0% |
-| 20 slightly noisy copies | Grouping | 0.6% (17.4% without grouping) |
-| Widen the range | Only the median is scored | 0% (9.7% before the fix) |
-| **Copy a model and shift it by 100 MW** | Partial: calibration removes some of the shift | **Open: paid 16.7%** (7.6% before the fix) |
+| 20 slightly noisy copies | Grouping | 0% (28.6% without grouping) |
+| Widen the range | Only the median is scored | 0% |
+| **Copy a model and shift it by 100 MW** | Partial: calibration removes some of the shift | **Open: paid 30.1%** |
 | Repost another miner's ciphertext | Hotkey sealed inside the message | Rejected: sealed by a different key |
 | Commit after the close | Entries read at the close block | Never read |
 | Overwrite with another round's message | Round sealed inside | Rejected: wrong round |

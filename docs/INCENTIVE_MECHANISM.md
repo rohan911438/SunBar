@@ -23,10 +23,10 @@ Shifting a copied median can still be paid ([SECURITY.md](SECURITY.md)). A miner
 3. **Accept** a representative only if adding it to the average of accepted forecasts improves the loss (lower bound > 0.003).
 4. `weight = score / max(sum of scores, floor)`. The rest goes to the owner key and is **withheld**.
 
-Owner hotkeys are never grouped, combined or paid. The floor is 0.013, set on July to December 2024. All constants are provisional.
+Owner hotkeys are never grouped, combined or paid. The floor is 0.0145, set on July to December 2024. All constants are provisional.
 
 ## Emissions
 Chain defaults are 18% owner, 41% miners, 41% validators and stakers. Miner emission sent to the owner key is burned or recycled.
 
-**Open issue:** in the 2025 simulation **39% of the miner share was withheld** ([EVALUATION.md](EVALUATION.md)),
+**Open issue:** in the 2025 simulation **16% of the miner share was withheld** ([EVALUATION.md](EVALUATION.md)),
 and the chain's limit on burning needs a testnet check.

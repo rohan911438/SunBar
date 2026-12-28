@@ -38,22 +38,24 @@ The first model was 2.8% to 4.5% *worse* than the bar. The second, with one blen
 1.4% to 2.7% and missed the mark.
 
 ## Payout on real data
-30-day window, all miners run by us, using the earlier one-blend model (not rerun with the new one). Share of the miner reward, average over evaluations.
-Raw: [`simulate_results.json`](../results/simulate_results.json).
+30-day window, all miners run by us. Share of the miner reward, average over evaluations. Raw:
+[`simulate_results.json`](../results/simulate_results.json); the earlier run with the one-blend model is
+[kept](../results/simulate_results_one_blend_model.json).
 
-| Miner | 2025 before the fix | 2025 now | Now, without grouping |
+| Miner (2025) | One-blend model | Five-model miner | Five-model, without grouping |
 |---|---|---|---|
-| Weather model | 17.7% | 35.1% | 11.6% |
-| Model without weather | 3.5% | 8.8% | 11.3% |
-| Widened copy | 9.7% | 0% | 0% |
-| Copy shifted by 100 MW | 7.6% | **16.7%** | 21.1% |
+| Weather model | 35.1% | 54.1% | 13.4% |
+| Model without weather | 8.8% | 0% | 0% |
+| Widened copy | 0% | 0% | 0% |
+| **Copy shifted by 100 MW** | 16.7% | **30.1%** | 42.6% |
 | Exact copy | 0% | 0% | 0% |
-| 20 noisy copies | 0% | 0.6% | 17.4% |
+| 20 noisy copies | 0.6% | 0% | 28.6% |
 | Echo of the bar | 0% | 0% | 0% |
-| Withheld | 61.5% | 38.8% | 38.6% |
+| Withheld | 38.8% | 15.8% | 15.4% |
 
-"Before the fix" scores each miner's own range with a floor of 0.05. "Now" scores medians only, calibrates
-the bar the same way, and uses a floor of 0.013.
+The floor is calibrated on July to December 2024 with each model: 0.013 before, **0.0145** now.
+
+**The better the model, the more a shifted copy of it earns.** This is the main open hole.
 
 ### How we got here, including what failed
 1. Median-only scoring stopped widening, but left the bar uncalibrated. An echo then earned **9.6%** and a
@@ -62,10 +64,12 @@ the bar the same way, and uses a floor of 0.013.
 2. The bar is now calibrated exactly like a miner. Echo went back to 0%.
 3. The floor rule fixed in advance (25th percentile of accepted score) gave **0**, because most 2024
    evaluations accept nobody. It was changed to use only evaluations that accept someone.
-4. **2025 has now been looked at several times** (two models and three payout versions), so these figures
+4. Before median-only scoring, a widened copy earned 9.7% and a shifted copy 7.6% with the one-blend model:
+   the fix for widening made shifting more profitable.
+5. **2025 has now been looked at many times** (three models and several payout versions), so these figures
    are not a clean out-of-sample test.
 
 ## Next
-1. Test satellite data, and rerun the payout simulation with the five-model miner.
+1. Test satellite data.
 2. Close the shifted-copy hole.
 3. Measure on live rounds once the subnet is on testnet.
