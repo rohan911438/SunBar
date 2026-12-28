@@ -6,8 +6,8 @@
 
 | Required | Status |
 |---|---|
-| Public repository with setup steps | In progress |
-| Working prototype | Miner, validator, feed and website run on testnet subnet 806 |
+| Public repository with setup steps | [Public](https://github.com/rohan911438/SunBar), [setup](SETUP.md) |
+| Working prototype | Miner and validator hosted on testnet subnet 806; [website](https://sunbar-sable.vercel.app) |
 | Live testnet subnet with NetUID | **806** |
 | Demo video | [Script](DEMO.md) ready, not recorded |
 | Pitch or go-to-market summary | [PITCH.md](PITCH.md), [BUSINESS.md](BUSINESS.md), [whitepaper](../whitepaper/Sunbar-whitepaper.pdf) |
