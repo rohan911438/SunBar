@@ -28,6 +28,7 @@ function glowTexture(inner, outer) {
 
 function start() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+  let calm = still;                // one still picture per scene: reduced motion, or a slow machine
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x070a12);
   scene.fog = new THREE.Fog(0x070a12, 28, 80);
@@ -145,19 +146,19 @@ function start() {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       target = SCENES[Number(e.target.dataset.scene)] || SCENES[0];
-      if (still) frame(0);
+      if (calm) frame(0);
     }
   }, { rootMargin: "-45% 0px -45% 0px" });
   document.querySelectorAll("[data-scene]").forEach((el) => watcher.observe(el));
   addEventListener("pointermove", (e) => { px = e.clientX / innerWidth - 0.5; py = e.clientY / innerHeight - 0.5; }, { passive: true });
 
   function frame(ms) {
-    const t = still ? 2 : ms / 1000;
-    const ease = still ? 1 : 0.045;
+    const t = calm ? 2 : ms / 1000;
+    const ease = calm ? 1 : 0.045;
     for (let i = 0; i < state.length; i++) state[i] += (target[i] - state[i]) * ease;
     const [cx, cy, cz, look, spread, sealed, beams, pay] = state;
 
-    const arc = still ? 0.9 : 0.9 + Math.sin(t * 0.09) * 0.55;
+    const arc = calm ? 0.9 : 0.9 + Math.sin(t * 0.09) * 0.55;
     const narrow = camera.aspect < 0.9;
     sun.position.set(Math.cos(arc) * (narrow ? 9 : 17), Math.sin(arc) * 8.5 + 1.5, -18);
     sunLight.position.copy(sun.position);
@@ -191,13 +192,31 @@ function start() {
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
-    if (still) frame(0);
+    if (calm) frame(0);
   }
   addEventListener("resize", resize);
   resize();
 
-  if (!still) {
-    renderer.setAnimationLoop(frame);
-    document.addEventListener("visibilitychange", () => renderer.setAnimationLoop(document.hidden ? null : frame));
+  if (still) return;
+  let paused = false, last = 0, count = 0, total = 0;
+  // Average the first frames. A machine without a usable GPU gets still pictures instead of a stutter.
+  function animate(ms) {
+    frame(ms);
+    if (last && count < 30) {
+      total += Math.min(ms - last, 1000);
+      if (++count >= 5 && total / count > 90) {
+        calm = true;
+        renderer.setAnimationLoop(null);
+        frame(0);
+      }
+    }
+    last = ms;
   }
+  const run = () => {
+    last = 0;
+    renderer.setAnimationLoop(paused || calm || document.hidden ? null : animate);
+  };
+  run();
+  document.addEventListener("visibilitychange", run);
+  addEventListener("sunbar:motion", (e) => { paused = e.detail.paused; run(); });
 }
