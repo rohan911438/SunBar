@@ -1,6 +1,6 @@
 """Run the payout rule on real 2025 data with honest and dishonest miners.
 
-Needs the files written by replay_v2.py. Forecasts and truth are real; the miners are ours.
+Needs the weather files of replay_v3.py and its results. Forecasts and truth are real; the miners are ours.
 
 The payout floor is set on July-December 2024, then 2025 is scored. The first rule, the 25th
 percentile of the accepted miners' summed score, gave 0 because most evaluations accept nobody;
@@ -13,6 +13,7 @@ import numpy as np, pandas as pd
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent), str(pathlib.Path(__file__).resolve().parent.parent)]
 import replay as R
 import replay_v2 as V
+import replay_v3 as V3
 from sunbar.scoring import Config, allocate
 
 COPIES, EVERY, WINDOW = 20, 3, 30
@@ -29,9 +30,10 @@ def second_miner(d, w):
 
 
 def first_miner(d, w):
-    """The weather model with the settings replay_v2 chose on 2024."""
-    best = json.loads((R.ROOT / "results" / "replay_v2_results.json").read_text())["chosen"]
-    med = V.median_walk(d, V.features(d, w), MONTHS, best["leaves"], best["min_leaf"], best["rounds"])
+    """The five-weather-model miner with the settings replay_v3 chose on 2024."""
+    best = json.loads((R.ROOT / "results" / "replay_v3_results.json").read_text())["chosen_on_2024"]
+    X = V3.extra_features(d, V.features(d, w), V3.per_model())
+    med = V.median_walk(d, X, MONTHS, best["leaves"], best["min_leaf"], best["rounds"])
     return V.add_range(d, pd.Series(med, index=d.index), best["shrink"])
 
 
