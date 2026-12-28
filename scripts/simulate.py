@@ -7,7 +7,6 @@ percentile of the accepted miners' summed score, gave 0 because most evaluations
 it was changed to the 25th percentile over evaluations that accept someone, before any 2025 run.
 """
 import json, pathlib, sys
-from dataclasses import replace
 
 import numpy as np, pandas as pd
 

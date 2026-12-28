@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 
 from sunbar import protocol as P
-from sunbar.scoring import Config, allocate, pinball
+from sunbar.scoring import allocate, pinball
 
 HOTKEY, OTHER = bytes(range(32)), bytes(32)
 GOOD = {1: (900, 1000, 1100), 2: (800, 950, 1200), 4: (0, 10, 20), 6: (5, 5, 5)}

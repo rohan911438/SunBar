@@ -1,7 +1,6 @@
 """The 63-byte submission that a miner seals. See docs/PROTOCOL.md.
 
-This module handles the plaintext only. Timelock encryption and the chain
-commitment are not implemented yet.
+This module handles the plaintext only; sealing and committing are in chain.py.
 """
 import struct
 
