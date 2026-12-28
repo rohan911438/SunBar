@@ -1,0 +1,44 @@
+{
+ "mae_1h": {
+  "neso": 702.3,
+  "bar": 502.1,
+  "model": 496.2
+ },
+ "skill": {
+  "min": 1.4,
+  "max": 2.66,
+  "pass_mark": 3.0
+ },
+ "attacks": [
+  {
+   "name": "Echo the bar",
+   "detail": "Send back the corrected public forecast.",
+   "share_pct": 0.0
+  },
+  {
+   "name": "Exact copy",
+   "detail": "Post another miner's numbers as your own.",
+   "share_pct": 0.0
+  },
+  {
+   "name": "20 noisy copies",
+   "detail": "Flood the subnet with slightly shaken clones.",
+   "share_pct": 0.6
+  },
+  {
+   "name": "Stretch the range",
+   "detail": "Copy the median, widen the range by 200 MW each side.",
+   "share_pct": 0.0
+  },
+  {
+   "name": "Shift by 100 MW",
+   "detail": "Copy and add a constant.",
+   "share_pct": 16.7
+  }
+ ],
+ "honest": {
+  "weather_model": 35.1,
+  "no_weather_model": 8.8,
+  "withheld": 38.8
+ }
+}
