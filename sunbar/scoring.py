@@ -21,7 +21,7 @@ class Config:
     group_distance: float = 0.08     # share of the bar's mean q10-q90 width
     representative_tolerance: float = 0.01
     marginal_floor: float = 0.006  # chosen on Jul-Dec 2024
-    payout_floor: float = 0.0124    # set on Jul-Dec 2024, see scripts/simulate.py
+    payout_floor: float = 0.0128    # set on Jul-Dec 2024, see scripts/simulate.py
     calibrate: bool = True         # pay for the median's information; the validator builds every quantile
     min_calibration_items: int = 50
     explained_distance: float = 0.02  # later miner this close to "earlier miners + public facts": not paid
