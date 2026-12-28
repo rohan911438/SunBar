@@ -140,9 +140,15 @@ class BittensorChain:
         return self._try(read)
 
     def owner_hotkeys(self):
-        owner = self._try(lambda: self.client.query(
-            self.bt.storage.SubtensorModule.SubnetOwnerHotkey, [self.netuid]))
-        return {str(owner)} if owner else set()
+        """The subnet owner's hotkey and every other hotkey of the owner's coldkey. None of them is paid."""
+        def read():
+            st = self.bt.storage.SubtensorModule
+            keys = {self.client.query(st.SubnetOwnerHotkey, [self.netuid])}
+            coldkey = self.client.query(st.SubnetOwner, [self.netuid])
+            if coldkey:
+                keys.update(self.client.query(st.OwnedHotkeys, [coldkey]) or [])
+            return {str(k) for k in keys if k}
+        return self._try(read)
 
     def seal(self, payload, reveal_round):
         return self.bt.timelock.encrypt(payload, reveal_round=reveal_round).ciphertext
