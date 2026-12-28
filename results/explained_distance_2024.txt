@@ -1,0 +1,6 @@
+share of hours present: {'ecmwf_ifs025': 0.91, 'icon_seamless': 0.975, 'gfs_seamless': 0.975, 'ukmo_seamless': 0.702, 'meteofrance_seamless': 0.975}
+miners cached
+distance=0.0 floor=0.0128 copies=8.6 honest=34.4 {'weather_model': 32.8, 'no_weather_model': 1.6, 'blended': 1.0, 'midday_shift': 3.8, 'evening_shift': 3.8} [211s]
+distance=0.01 floor=0.0128 copies=2.9 honest=40.2 {'weather_model': 38.6, 'no_weather_model': 1.6, 'blended': 1.0, 'evening_shift': 1.9} [471s]
+distance=0.02 floor=0.0128 copies=2.9 honest=40.2 {'weather_model': 38.6, 'no_weather_model': 1.6, 'blended': 1.0, 'evening_shift': 1.9} [327s]
+distance=0.04 floor=0.0128 copies=2.9 honest=40.2 {'weather_model': 38.6, 'no_weather_model': 1.6, 'blended': 1.0, 'evening_shift': 1.9} [194s]

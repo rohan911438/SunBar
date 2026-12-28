@@ -14,7 +14,7 @@ sys.path[:0] = [str(pathlib.Path(__file__).resolve().parent), str(pathlib.Path(_
 import replay as R
 import replay_v2 as V
 import replay_v3 as V3
-from sunbar.scoring import Config, allocate
+from sunbar.scoring import Config, allocate, public_factors
 
 COPIES, EVERY, WINDOW = 20, 3, 30
 
@@ -47,6 +47,9 @@ def cast(d, good, other):
               "shifted_down": good - 100.0, "scaled": good * 1.05, "blended": 0.7 * good + 0.3 * bar,
               # 10:00 to 14:00 UTC only: the one trick the calibration does not cancel exactly
               "midday_shift": good + 150.0 * d.slot.between(20, 27).to_numpy()[:, None]}
+    # the same kind of edit at other hours and at one horizon
+    miners["evening_shift"] = good + 150.0 * d.slot.between(28, 35).to_numpy()[:, None]
+    miners["lead_shift"] = good + 150.0 * (d.lead == 1).to_numpy()[:, None]
     for i in range(COPIES):
         miners[f"noisy_copy_{i}"] = good + rng.normal(0, noise, (len(y), 1))
     return y, bar, miners, noise
@@ -61,13 +64,14 @@ def windows(d, y, bar, miners, cfg):
         if not m.any():
             continue
         w, withheld, _ = allocate(y[m], bar[m], day[m], {k: v[m] for k, v in miners.items()}, order,
-                                  seed=last, cfg=cfg)
+                                  seed=last, cfg=cfg,
+                                  factors=public_factors(d.slot[m].to_numpy(), d.lead[m].to_numpy()))
         yield w, withheld, sum(w.values()) * max(cfg.payout_floor, 1e-12)
 
 
 def shares(d, y, bar, miners, cfg):
     groups = {k: [k] for k in ("weather_model", "no_weather_model", "echo_bar", "widened", "shifted", "exact_copy",
-                              "shifted_down", "scaled", "blended", "midday_shift")}
+                              "shifted_down", "scaled", "blended", "midday_shift", "evening_shift", "lead_shift")}
     groups["noisy_copies"] = [f"noisy_copy_{i}" for i in range(COPIES)]
     total, n = {k: 0.0 for k in [*groups, "withheld"]}, 0
     for w, withheld, _ in windows(d, y, bar, miners, cfg):
