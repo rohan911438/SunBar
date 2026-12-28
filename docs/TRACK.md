@@ -7,10 +7,10 @@
 | Required | Status |
 |---|---|
 | Public repository with setup steps | In progress |
-| Working prototype | Core scoring and replay work offline. Network miner and validator not built |
+| Working prototype | Miner, validator, feed and website run on a local chain. Not yet on testnet |
 | Live testnet subnet with NetUID | **Not yet** |
-| Demo video | Not yet |
-| Pitch or go-to-market summary | [BUSINESS.md](BUSINESS.md), [whitepaper](../whitepaper/Sunbar-whitepaper.pdf) |
+| Demo video | [Script](DEMO.md) ready, not recorded |
+| Pitch or go-to-market summary | [PITCH.md](PITCH.md), [BUSINESS.md](BUSINESS.md), [whitepaper](../whitepaper/Sunbar-whitepaper.pdf) |
 | Disclosure of pre-existing work | [DISCLOSURE.md](DISCLOSURE.md) |
 
 ## Judging weights and where to look
