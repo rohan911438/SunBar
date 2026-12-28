@@ -16,6 +16,7 @@ M = pd.Timedelta("1min")
 FORECAST_LAG = 45 * M    # NESO files fetched at or before B - 45 min (close minus 30 min)
 ACTUAL_LAG = 60 * M      # PV_Live periods ending at or before B - 60 min
 FORECAST_MAX_AGE = pd.Timedelta("12h")
+RANGE_DAYS, MIN_RANGE_DAYS = 60, 20
 
 
 def target_end(boundary, lead):
@@ -72,25 +73,32 @@ def fit_alphas(d, train):
     return out
 
 
-def add_bar(d, alphas, keep=None):
-    """Add the point forecast p and the quantiles b10, b50, b90.
-
-    Rows marked in `keep` (live targets) survive without an outturn. The range
-    of a row uses only errors from earlier days at the same lead and slot.
-    """
-    keep = pd.Series(False, index=d.index) if keep is None else keep
+def _errors(d, alphas, keep):
+    """Rows that can carry a bar, with the point forecast p and its scaled error e."""
     d = d[(d.N >= MIN_NESO_MW) & d.r14.notna() & (d.y.notna() | keep)].copy()
     d["p"] = d.r14 * d.N + d.lead.map(alphas).astype("float64") * d.delta
     d["e"] = (d.y - d.p) / d.N
-    d = d.sort_values(["lead", "slot", "day"])
-    for t in TAUS:
-        d[f"eq{int(t * 100)}"] = d.groupby(["lead", "slot"]).e.transform(
-            lambda s: s.rolling(60, min_periods=20).quantile(t).shift(1))
+    return d.sort_values(["lead", "slot", "day"])
+
+
+def _finish(d):
     d = d.dropna(subset=["eq10", "eq50", "eq90"]).copy()
     for t in TAUS:
         k = int(t * 100)
         d[f"b{k}"] = d.p + d.N * d[f"eq{k}"]
     return d.sort_values(["end", "lead"]).reset_index(drop=True)
+
+
+def add_bar(d, alphas):
+    """Add p and the quantiles b10, b50, b90 to every row (historical replay).
+
+    The range of a row uses only errors from earlier days at the same lead and slot.
+    """
+    d = _errors(d, alphas, pd.Series(False, index=d.index))
+    for t in TAUS:
+        d[f"eq{int(t * 100)}"] = d.groupby(["lead", "slot"]).e.transform(
+            lambda s: s.rolling(RANGE_DAYS, min_periods=MIN_RANGE_DAYS).quantile(t).shift(1))
+    return _finish(d)
 
 
 def live_items(f, a, boundary, alphas, history_days=400):
@@ -107,9 +115,15 @@ def live_items(f, a, boundary, alphas, history_days=400):
     for h in LEADS:
         wanted |= (d.lead == h) & (d.end == target_end(boundary, h))
     past = d.end <= boundary - ACTUAL_LAG
-    d = d[past | wanted]
-    out = add_bar(d, alphas, keep=wanted.loc[d.index])
-    is_target = np.zeros(len(out), dtype=bool)
-    for h in LEADS:
-        is_target |= ((out.lead == h) & (out.end == target_end(boundary, h))).to_numpy()
-    return out[is_target].reset_index(drop=True), out[~is_target].reset_index(drop=True)
+    d = _errors(d[past | wanted], alphas, wanted[past | wanted])
+    is_target = wanted.loc[d.index]
+    history, targets = d[~is_target], d[is_target].copy()
+    quantiles = []
+    for row in targets.itertuples():
+        same = (history.lead == row.lead) & (history.slot == row.slot) & (history.day < row.day)
+        e = history.e[same].to_numpy()[-RANGE_DAYS:]
+        quantiles.append(np.quantile(e, TAUS) if len(e) >= MIN_RANGE_DAYS else [np.nan] * 3)
+    quantiles = np.asarray(quantiles, dtype="float64").reshape(len(targets), 3)
+    for j, t in enumerate(TAUS):
+        targets[f"eq{int(t * 100)}"] = quantiles[:, j]
+    return _finish(targets), history
