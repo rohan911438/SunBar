@@ -1,0 +1,54 @@
+{
+ "rounds": 64,
+ "withheld_pct": 0.0,
+ "miners": {
+  "honest": {
+   "rounds_read": 64,
+   "rounds_accepted": 64,
+   "rejections": null,
+   "weight_pct": 100.0
+  },
+  "echo": {
+   "rounds_read": 64,
+   "rounds_accepted": 64,
+   "rejections": null,
+   "weight_pct": 0.0
+  },
+  "widen": {
+   "rounds_read": 64,
+   "rounds_accepted": 64,
+   "rejections": null,
+   "weight_pct": 0.0
+  },
+  "noisy": {
+   "rounds_read": 64,
+   "rounds_accepted": 64,
+   "rejections": null,
+   "weight_pct": 0.0
+  },
+  "out-of-range": {
+   "rounds_read": 64,
+   "rounds_accepted": 0,
+   "rejections": "value above installed capacity",
+   "weight_pct": 0.0
+  },
+  "replay-ciphertext": {
+   "rounds_read": 64,
+   "rounds_accepted": 0,
+   "rejections": "sealed by a different key",
+   "weight_pct": 0.0
+  },
+  "late": {
+   "rounds_read": 0,
+   "rounds_accepted": 0,
+   "rejections": null,
+   "weight_pct": 0.0
+  },
+  "overwrite": {
+   "rounds_read": 64,
+   "rounds_accepted": 0,
+   "rejections": "wrong round",
+   "weight_pct": 0.0
+  }
+ }
+}
