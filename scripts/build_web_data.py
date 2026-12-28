@@ -1,6 +1,7 @@
 """web/data/results.json from the files in results/, so the site never carries hand-typed numbers."""
 import json
 import pathlib
+import shutil
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RES = ROOT / "results"
@@ -32,6 +33,7 @@ def build():
 
 
 if __name__ == "__main__":
+    shutil.copy(ROOT / "whitepaper" / "Sunbar-whitepaper.pdf", ROOT / "web")  # served by the site itself
     out = ROOT / "web" / "data" / "results.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(build(), indent=1) + "\n")
