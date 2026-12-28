@@ -37,6 +37,29 @@
 | ⛏️ **Join as a miner** | [docs/MINING.md](docs/MINING.md) |
 | ⚖️ **Judging map** | [docs/TRACK.md](docs/TRACK.md) |
 
+## 🔎 Verify the subnet on chain
+
+A Bittensor subnet has **no contract address**. It is identified by its **netuid** and its owner's wallet.
+
+| What | Value on Bittensor **testnet** |
+|---|---|
+| Netuid | **806** |
+| Registered at block | `8757436` |
+| Owner wallet (coldkey) | `5HHMP2uGAJGT1F2s9gc3KWFNDR8nCAZTj5AK3KnUAdJovS8p` |
+| Owner hotkey, the validator (UID 0) | `5DAJf62rtX5LrTzFG5tef5bGmZ3JLC2gA3LFfuU4DtCn7Qiq` |
+| Reference miner hotkey (UID 1) | `5ExhDtXKQEshYmDkFwusAo2HmQHMmZDHYbLHM8xKZdtaKELn` |
+| Reference miner wallet (coldkey) | `5FYkcSirZ1ehmXfsAkfKvboULZc3LuyXKR8mcW8mbsi3x7yH` |
+
+Check it yourself. No wallet is needed:
+
+```bash
+pip install bittensor
+btcli subnets show 806 --network test        # owner, owner hotkey, registration block
+btcli subnets metagraph 806 --network test   # the registered hotkeys and their wallets
+```
+
+These are public addresses. Both neurons are run by us.
+
 ## Contents
 
 [Problem](#-the-problem) · [Solution](#-the-solution) · [A round](#-anatomy-of-a-round) ·

@@ -10,7 +10,7 @@
 |---|---|
 | Public repository with setup steps | ✅ [Public](https://github.com/rohan911438/SunBar), [setup](SETUP.md) |
 | Working prototype | ✅ Miner and validator hosted on testnet; [website](https://sunbar-sable.vercel.app) |
-| Live testnet subnet with NetUID | ✅ **806** |
+| Live testnet subnet with NetUID | ✅ **806**, [verify on chain](../README.md#-verify-the-subnet-on-chain) |
 | Demo video | ✅ [Watch](https://youtu.be/OwT3zTIXj_E) |
 | Pitch or go-to-market summary | ✅ [PITCH](PITCH.md), [BUSINESS](BUSINESS.md), [whitepaper](https://sunbar-sable.vercel.app/Sunbar-whitepaper.pdf) |
 
