@@ -9,16 +9,17 @@ Miners forecast Great Britain's solar output 1 to 6 hours ahead, with a range, a
 
 | Part | State |
 |---|---|
-| Message format, scoring, payout | **Built**, 13 tests |
+| Message format, scoring, payout | **Built**, 54 tests |
 | Historical replay on 2024-2025 data | **Run** |
-| Miner and validator on testnet | **Not built** |
-| NetUID, live feed, demo | **Not yet** |
+| Miner, validator, collector, feed, website | **Built**, running on a local chain (runtime spec 603) |
+| Sealed commit and reveal | **Proven** on a local chain |
+| NetUID on testnet | **Not yet** |
 
 ## Results so far
 - Simple corrections cut the public forecast's error by **15% to 29%** (702 to 502 MW at 1 hour, 2025).
 - A small model adds **1.4% to 2.7%** beyond that. Our own pass mark is 3%, so **it is not met yet**.
-- In a payout run on real data, exact and noisy copies earned **nothing**.
-- A range-widening trick is **still paid**, and most of the reward is withheld. See [EVALUATION.md](docs/EVALUATION.md).
+- In a payout run on real data, echoes, exact copies and widened ranges earned **nothing**.
+- A copy shifted by 100 MW is **still paid 16.7%**. See [SECURITY.md](docs/SECURITY.md).
 
 ## Quick start (Linux or WSL)
 ```bash
@@ -26,6 +27,11 @@ pip install -r requirements.txt
 python -m unittest discover -s tests -t . -v
 ```
 Full steps: [docs/SETUP.md](docs/SETUP.md).
+
+## Website
+```bash
+python -m sunbar.feed --ledger data/ledger-test-<netuid>.db     # http://127.0.0.1:8000
+```
 
 ## Documents
 | | |
@@ -37,14 +43,21 @@ Full steps: [docs/SETUP.md](docs/SETUP.md).
 | [INCENTIVE_MECHANISM](docs/INCENTIVE_MECHANISM.md) | Scoring and payout |
 | [SECURITY](docs/SECURITY.md) | Attacks, defences, open holes |
 | [EVALUATION](docs/EVALUATION.md) | Measured results |
+| [MINING](docs/MINING.md) | Run a miner |
+| [OPERATIONS](docs/OPERATIONS.md) | Unattended run |
+| [CHAIN_NOTES](docs/CHAIN_NOTES.md) | SDK calls and who signs |
 | [BUSINESS](docs/BUSINESS.md) | Market and go-to-market |
 | [ROADMAP](docs/ROADMAP.md) | Dates |
 | [DISCLOSURE](docs/DISCLOSURE.md) | Pre-existing work, data, tools |
 
 ## Layout
 ```
-sunbar/     protocol and scoring
-scripts/    data download, replay, simulation
+sunbar/     protocol, scoring, bar, chain, miner, validator, feed
+neurons/    miner, validator and attacker programs
+web/        website and scorecard
+ops/        keep-alive scripts
+models/     the trained reference model
+scripts/    data download, replay, simulation, local chain
 tests/      unit tests
 results/    raw output of the runs
 docs/       documentation
