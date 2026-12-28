@@ -11,6 +11,21 @@ menu.addEventListener("click", (e) => {
   if (e.target.tagName === "A") { menu.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); }
 });
 
+const motion = $("#motion");
+if (still) motion.remove();                     // nothing moves on its own with reduced motion
+else motion.addEventListener("click", () => {
+  const paused = document.documentElement.classList.toggle("paused");
+  motion.setAttribute("aria-pressed", String(paused));
+  motion.textContent = paused ? "Play motion" : "Pause motion";
+  dispatchEvent(new CustomEvent("sunbar:motion", { detail: { paused } }));
+});
+addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !menu.classList.contains("open")) return;
+  menu.classList.remove("open");
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.focus();
+});
+
 $("#copy").addEventListener("click", async (e) => {
   try {
     await navigator.clipboard.writeText($("#cmd").textContent);
