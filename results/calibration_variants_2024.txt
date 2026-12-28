@@ -1,0 +1,11 @@
+share of hours present: {'ecmwf_ifs025': 0.91, 'icon_seamless': 0.975, 'gfs_seamless': 0.975, 'ukmo_seamless': 0.702, 'meteofrance_seamless': 0.975}
+miners cached
+mid+bar+width  dist=0.08 marg=0.003 floor=0.0081 copies=19.6 honest=16.4 {'weather_model': 16.4, 'midday_shift': 5.8, 'noisy_copies': 13.8} [128s]
+mid+bar+width  dist=0.16 marg=0.003 floor=0.0081 copies=19.6 honest=16.4 {'weather_model': 16.4, 'midday_shift': 5.8, 'noisy_copies': 13.8} [125s]
+mid+bar+width  dist=0.08 marg=0.006 floor=0.0114 copies=16.0 honest=15.6 {'weather_model': 15.6, 'midday_shift': 5.8, 'noisy_copies': 10.2} [132s]
+mid+bar+width  dist=0.16 marg=0.006 floor=0.0114 copies=16.0 honest=15.6 {'weather_model': 15.6, 'midday_shift': 5.8, 'noisy_copies': 10.2} [151s]
+mid+bar        dist=0.08 marg=0.006 floor=0.0123 copies=15.8 honest=12.6 {'weather_model': 12.6, 'midday_shift': 3.8, 'noisy_copies': 12.0} [118s]
+mid+width      dist=0.08 marg=0.003 floor=0.0125 copies=9.7 honest=31.2 {'weather_model': 29.3, 'no_weather_model': 1.9, 'blended': 2.0, 'midday_shift': 7.7} [121s]
+mid+width      dist=0.08 marg=0.006 floor=0.0137 copies=8.7 honest=30.5 {'weather_model': 28.7, 'no_weather_model': 1.8, 'blended': 1.0, 'midday_shift': 7.7} [118s]
+mid            dist=0.08 marg=0.003 floor=0.0108 copies=7.1 honest=37.5 {'weather_model': 35.7, 'no_weather_model': 1.8, 'blended': 3.3, 'midday_shift': 3.8} [118s]
+mid            dist=0.08 marg=0.006 floor=0.0124 copies=4.9 honest=36.5 {'weather_model': 34.9, 'no_weather_model': 1.6, 'blended': 1.1, 'midday_shift': 3.8} [117s]
