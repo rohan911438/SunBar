@@ -21,6 +21,8 @@
   <div class="grain" aria-hidden="true"></div>
   <button class="motion" id="motion" type="button" aria-pressed="false">Pause motion</button>
 
+  <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+
   <header class="nav">
     <a class="brand" href="./"><span class="sun-dot" aria-hidden="true"></span>Sunbar</a>
     <button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
@@ -42,9 +44,10 @@
         <a class="btn primary" href="#round">Watch a round</a>
         <a class="btn" href="scorecard.html">Open the scorecard</a>
       </div>
-      <dl class="ticker" id="ticker" aria-live="polite">
+      <dl class="ticker" id="ticker">
+        <div><dt>Next round closes in</dt><dd id="countdown">–</dd></div>
         <div><dt>Feed</dt><dd data-t="state">checking…</dd></div>
-        <div><dt>Next hour, GB solar</dt><dd data-t="mw">–</dd></div>
+        <div><dt data-t="when">GB solar forecast</dt><dd data-t="mw">–</dd></div>
         <div><dt>Source</dt><dd data-t="source">–</dd></div>
       </dl>
     </section>
@@ -69,7 +72,16 @@
       <h2>What we measured</h2>
       <p class="lede">Mean absolute error in megawatts, 1 hour ahead. Lower is better.</p>
       <div class="bars" id="bars"></div>
+      <p class="gain" id="gain"></p>
       <p class="note" id="mark">Loading results…</p>
+      <details class="terms"><summary>What do these words mean?</summary>
+        <dl>
+          <dt>NESO</dt><dd>Great Britain's system operator. It publishes a free solar forecast.</dd>
+          <dt>The bar</dt><dd>That free forecast after two simple corrections. A miner has to beat this.</dd>
+          <dt>MW of error</dt><dd>How far the forecast was from what really happened, on average.</dd>
+          <dt>Skill</dt><dd>How much lower a miner's loss is than the bar's. 0% means nothing new.</dd>
+        </dl>
+      </details>
     </section>
 
     <section id="attacks" class="panel" data-scene="4">
@@ -101,7 +113,7 @@
 pip install -r requirements.txt
 bash scripts/download_data.sh
 python neurons/miner.py --netuid 806 --wallet &lt;NAME&gt;</code></pre>
-        <button class="btn" id="copy" type="button">Copy</button>
+        <button class="btn" id="copy" type="button" aria-live="polite">Copy</button>
       </div>
       <div class="actions">
         <a class="btn primary" href="https://github.com/rohan911438/SunBar/blob/main/docs/MINING.md">Mining guide</a>

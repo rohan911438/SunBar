@@ -19,6 +19,12 @@ else motion.addEventListener("click", () => {
   motion.textContent = paused ? "Play motion" : "Pause motion";
   dispatchEvent(new CustomEvent("sunbar:motion", { detail: { paused } }));
 });
+addEventListener("click", (e) => {
+  if (menu.classList.contains("open") && !e.target.closest(".nav")) {
+    menu.classList.remove("open");
+    toggle.setAttribute("aria-expanded", "false");
+  }
+});
 addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || !menu.classList.contains("open")) return;
   menu.classList.remove("open");
@@ -44,6 +50,35 @@ const see = new IntersectionObserver((entries) => {
 }, { rootMargin: "0px 0px -30% 0px" });
 document.querySelectorAll(".panel h2, .panel .lede, .cta h2").forEach((el) => { el.classList.add("reveal"); see.observe(el); });
 document.querySelectorAll(".steps li").forEach((el) => see.observe(el));
+
+// Where am I: a progress line and the current section in the menu.
+const bar = $("#progress");
+const progress = () => {
+  const room = document.documentElement.scrollHeight - innerHeight;
+  bar.style.transform = `scaleX(${room > 0 ? Math.min(1, scrollY / room) : 0})`;
+};
+addEventListener("scroll", progress, { passive: true });
+progress();
+const links = new Map([...menu.querySelectorAll('a[href^="#"]')].map((a) => [a.getAttribute("href").slice(1), a]));
+const here = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    const link = links.get(e.target.id);
+    if (e.isIntersecting) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  }
+}, { rootMargin: "-45% 0px -50% 0px" });
+links.forEach((_, id) => here.observe(document.getElementById(id)));
+
+// A round closes at :15 and :45 past every hour (UTC), 15 minutes before its boundary.
+function tick() {
+  const now = Math.floor(Date.now() / 1000);
+  let close = Math.floor(now / 1800) * 1800 + 900;
+  if (close <= now) close += 1800;
+  const left = close - now;
+  $("#countdown").textContent = `${Math.floor(left / 60)} min ${String(left % 60).padStart(2, "0")} s`;
+}
+tick();
+setInterval(tick, 1000);
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -87,6 +122,7 @@ function drawCards(attacks) {
 fetch("data/results.json").then((r) => r.json()).then((d) => {
   drawBars(d.mae_1h);
   drawCards(d.attacks);
+  $("#gain").textContent = `The model is ${Math.round(d.mae_1h.bar - d.mae_1h.model)} MW closer to the truth than the bar, and ${Math.round(d.mae_1h.neso - d.mae_1h.model)} MW closer than the public forecast.`;
   $("#mark").textContent = `Skill beyond the bar: ${d.skill.min}% to ${d.skill.max}%. Our own pass mark, set in advance, is ${d.skill.pass_mark}%, so it is ${d.skill.max >= d.skill.pass_mark ? "met" : "not met yet"}. 2025 had been looked at before this run.`;
 }).catch(() => { $("#mark").textContent = "Results file not available."; });
 
@@ -99,6 +135,7 @@ async function feed() {
     const h = d.horizons?.[0];
     if (!h) { set("state", "waiting for a daylight round"); return; }
     set("state", `round ${d.round}`);
+    set("when", `GB solar, ${h.period_start.slice(11, 16)} UTC`);
     set("mw", `${h.q50_mw.toLocaleString("en-GB")} MW (${h.q10_mw.toLocaleString("en-GB")}–${h.q90_mw.toLocaleString("en-GB")})`);
     set("source", h.source === "miners" ? `${h.miners_used} miner(s)` : "the bar (no miner qualifies)");
   } catch {
