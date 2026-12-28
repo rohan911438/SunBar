@@ -8,8 +8,8 @@ NESO's forecast, scaled by the last 14 days' actual/forecast ratio, plus a fitte
 ## 2. Only the median is taken from a miner
 The validator builds every q10, q50 and q90 from the miner's submitted median and that median's own past
 errors (measured in units of the bar's width, earlier days only). **The bar is calibrated the same way.**
-So stretching, narrowing or shifting someone else's forecast gains nothing, and echoing the bar gains
-nothing. A miner's own q10 and q90 are recorded but not scored.
+So stretching or narrowing someone else's range gains nothing, and echoing the bar gains nothing.
+Shifting a copied median can still be paid ([SECURITY.md](SECURITY.md)). A miner's own q10 and q90 are recorded but not scored.
 
 ## 3. Loss and skill
 - Pinball loss averaged over q10, q50, q90.
@@ -23,9 +23,10 @@ nothing. A miner's own q10 and q90 are recorded but not scored.
 3. **Accept** a representative only if adding it to the average of accepted forecasts improves the loss (lower bound > 0.003).
 4. `weight = score / max(sum of scores, floor)`. The rest goes to the owner key and is **withheld**.
 
-Owner hotkeys are never grouped, combined or paid. All constants are provisional.
+Owner hotkeys are never grouped, combined or paid. The floor is 0.013, set on July to December 2024. All constants are provisional.
 
 ## Emissions
 Chain defaults are 18% owner, 41% miners, 41% validators and stakers. Miner emission sent to the owner key is burned or recycled.
 
-**Open issue:** in the 2025 simulation about **65% of the miner share was withheld** ([EVALUATION.md](EVALUATION.md)). The floor needs calibration, and the chain's limit on burning needs a testnet check.
+**Open issue:** in the 2025 simulation **39% of the miner share was withheld** ([EVALUATION.md](EVALUATION.md)),
+and the chain's limit on burning needs a testnet check.
