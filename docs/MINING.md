@@ -3,8 +3,7 @@
 About 30 minutes, most of it downloading. Linux or WSL2 (Windows is not supported natively), Python 3.11+,
 4 GB of free memory, 3 GB of disk.
 
-> **Testnet only.** The subnet is not registered yet, so `<NETUID>` will be filled in when it is.
-> Until then, try it on a local chain (below).
+> **Testnet only.** Sunbar is **subnet 806** on testnet.
 
 ## 1. Install
 ```bash
@@ -18,14 +17,14 @@ python -m unittest discover -s tests -t .
 ## 2. Wallet and registration
 ```bash
 btcli wallet create -w sunbar_miner -H default     # you choose the password; keep the recovery words offline
-btcli tx burned-register --netuid <NETUID> -w sunbar_miner --network test
+btcli tx burned-register --netuid 806 -w sunbar_miner --network test
 ```
 Registering needs a little test TAO in the coldkey. The miner itself only uses the **hotkey**, so the
 coldkey can stay offline afterwards.
 
 ## 3. Run
 ```bash
-python neurons/miner.py --netuid <NETUID> --wallet sunbar_miner
+python neurons/miner.py --netuid 806 --wallet sunbar_miner
 ```
 Every half hour, a few minutes before the close, it prints one `committed` line. At night it prints
 `night`. If the weather service or the model fails it prints `fallback` and sends the bar itself, which

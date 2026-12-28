@@ -13,11 +13,12 @@ Miners forecast Great Britain's solar output 1 to 6 hours ahead, with a range, a
 | Historical replay on 2024-2025 data | **Run** |
 | Miner, validator, collector, feed, website | **Built**, running on a local chain (runtime spec 603) |
 | Sealed commit and reveal | **Proven** on a local chain |
-| NetUID on testnet | **Not yet** |
+| Testnet | **Subnet 806**: a sealed forecast was committed, read and opened on 28 December |
 
 ## Results so far
 - Simple corrections cut the public forecast's error by **15% to 29%** (702 to 502 MW at 1 hour, 2025).
-- A small model adds **1.4% to 2.7%** beyond that. Our own pass mark is 3%, so **it is not met yet**.
+- A small model using five weather models adds **6.9% to 8.0%** beyond that, above our 3% pass mark (2025 had
+  been looked at before; see [EVALUATION.md](docs/EVALUATION.md)).
 - In a payout run on real data, echoes, exact copies and widened ranges earned **nothing**.
 - A copy shifted by 100 MW is **still paid 16.7%**. See [SECURITY.md](docs/SECURITY.md).
 

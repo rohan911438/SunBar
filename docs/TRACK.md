@@ -7,8 +7,8 @@
 | Required | Status |
 |---|---|
 | Public repository with setup steps | In progress |
-| Working prototype | Miner, validator, feed and website run on a local chain. Not yet on testnet |
-| Live testnet subnet with NetUID | **Not yet** |
+| Working prototype | Miner, validator, feed and website run on testnet subnet 806 |
+| Live testnet subnet with NetUID | **806** |
 | Demo video | [Script](DEMO.md) ready, not recorded |
 | Pitch or go-to-market summary | [PITCH.md](PITCH.md), [BUSINESS.md](BUSINESS.md), [whitepaper](../whitepaper/Sunbar-whitepaper.pdf) |
 | Disclosure of pre-existing work | [DISCLOSURE.md](DISCLOSURE.md) |

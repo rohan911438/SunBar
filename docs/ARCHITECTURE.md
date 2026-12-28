@@ -26,7 +26,8 @@ NESO forecast, PV_Live outturn            weather (miner's choice)
 | Feed and website | `GET /solar`, `GET /scorecard`, pages | `sunbar/feed.py`, `web/` | Built, not hosted |
 | Attack miners | Test our own subnet | `sunbar/attacks.py` | Built |
 
-"Local chain" means a subtensor node in Docker with runtime spec 603. **Nothing has run on testnet yet.**
+"Local chain" means a subtensor node in Docker with runtime spec 603. Since 28 December the miner and
+validator also run on **testnet subnet 806**.
 
 ## Why a subnet
 

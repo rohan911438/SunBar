@@ -26,7 +26,8 @@ Share of the miner reward on real 2025 data ([EVALUATION.md](EVALUATION.md)); pi
 - **Sybil resistance is partial.** Variants further apart than the grouping distance count as separate miners.
 - Honest miners with near-identical models collapse into one paid place.
 - Truth is a modelled estimate that gets revised; Sunbar scores it once, 6 hours after the period.
-- Sealing has been tested on a local chain, **not yet on testnet**.
+- Sealing and opening worked on testnet (subnet 806). The attacks have been run only against a simulated chain.
+- Dependency and code audit: [AUDIT.md](AUDIT.md).
 
 ## Secrets
 No keys, recovery phrases or passwords belong in this repository.

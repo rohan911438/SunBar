@@ -1,10 +1,10 @@
 # Demo script (under 3 minutes)
 
-Only real screens. Replace `<NETUID>` once registered; do not record before that.
+Only real screens. Testnet subnet 806.
 
 | Time | Screen | Say | Judging |
 |---|---|---|---|
-| 0:00 | Home page, hero | "Sunbar pays only for solar forecasts that add information. Testnet subnet <NETUID>." | Fit |
+| 0:00 | Home page, hero | "Sunbar pays only for solar forecasts that add information. Testnet subnet 806." | Fit |
 | 0:20 | Miner terminal: `committed` line | "63 bytes, timelocked. Nobody can read it yet, me included." | Technical |
 | 0:45 | Validator log: `round`, `opened` | "Read at the close block, opened after the drand round." | Technical |
 | 1:10 | Scorecard | "Served forecast, the corrected public bar, and NESO. Bad days stay." | Market |
