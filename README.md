@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://youtu.be/OwT3zTIXj_E"><img alt="Demo video" src="https://img.shields.io/badge/Demo-Watch_the_pitch-ff4d4d?style=for-the-badge&logo=youtube&logoColor=white"></a>
+  <a href="https://www.canva.com/d/CLnYhMS_WzmADNB"><img alt="Pitch deck" src="https://img.shields.io/badge/Pitch_deck-View-a78bfa?style=for-the-badge"></a>
   <a href="https://sunbar-sable.vercel.app"><img alt="Live website" src="https://img.shields.io/badge/Website-Live-ffb43a?style=for-the-badge"></a>
   <a href="https://sunbar-sable.vercel.app/Sunbar-whitepaper.pdf"><img alt="Whitepaper" src="https://img.shields.io/badge/Whitepaper-PDF-7ad7ff?style=for-the-badge"></a>
   <a href="docs/README.md"><img alt="Documentation" src="https://img.shields.io/badge/Docs-Read-8fe3a2?style=for-the-badge"></a>
@@ -29,6 +30,7 @@
 | Start here | |
 |---|---|
 | 🎬 **Pitch / demo video** | <https://youtu.be/OwT3zTIXj_E> |
+| 📊 **Pitch deck** (9 slides, view only) | <https://www.canva.com/d/CLnYhMS_WzmADNB> |
 | 🌐 **Live website** | <https://sunbar-sable.vercel.app> |
 | 📊 **Live scorecard** | <https://sunbar-sable.vercel.app/scorecard.html> |
 | 📄 **Whitepaper** | <https://sunbar-sable.vercel.app/Sunbar-whitepaper.pdf> |
