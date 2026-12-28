@@ -41,28 +41,30 @@ The first model was 2.8% to 4.5% *worse* than the bar. The second, with one blen
 30-day window, all miners run by us. Share of the miner reward, average over evaluations. Raw:
 [`simulate_results.json`](../results/simulate_results.json).
 
-| Miner (2025) | Earlier design | Now | Now, without grouping |
-|---|---|---|---|
-| Weather model | 54.1% | 58.9% | 0.9% |
-| Model without weather | 0% | 0% | 0% |
-| Echo of the bar | 0% | 0% | 0% |
-| Exact copy | 0% | 0% | 0% |
-| Widened copy | 0% | 0% | 0% |
-| Copy shifted up 100 MW | **30.1%** | 0% | 3.6% |
-| Copy shifted down 100 MW | not tested | 0% | 3.6% |
-| Copy scaled by 1.05 | not tested | 0% | 4.5% |
-| 20 noisy copies | 0% | 0% | 30.6% |
-| **Copy blended 70:30 with the bar** | not tested | **12.1%** | 4.0% |
-| **Copy shifted 150 MW at midday only** | not tested | **11.6%** | 34.8% |
-| Withheld | 15.8% | 17.4% | 18.1% |
+| Miner (2025) | First design | Median refit | Now | Now, without grouping |
+|---|---|---|---|---|
+| Weather model | 54.1% | 58.9% | 78.2% | 43.4% |
+| Model without weather | 0% | 0% | 0% | 0% |
+| Echo, exact copy, widened copy | 0% | 0% | 0% | 0% |
+| Copy shifted up 100 MW | **30.1%** | 0% | 0% | 0% |
+| Copy shifted down 100 MW, or scaled by 1.05 | not tested | 0% | 0% | 0% |
+| 20 noisy copies | 0% | 0% | 0% | 34.8% |
+| **Copy blended 70:30 with the bar** | not tested | **12.1%** | **3.1%** | 3.1% |
+| Copy shifted 150 MW at midday only | not tested | **11.6%** | 0% | 0% |
+| Copy shifted in the evening, or at one horizon | not tested | not tested | 0% | 0% |
+| Withheld | 15.8% | 17.4% | 18.7% | 18.7% |
 
-**The last two tricks are still paid** and are the open holes.
+"Now" adds one rule: a later miner whose median can be rebuilt from earlier miners, the bar, the half-hour of
+day and the horizon (mean remainder under 0.02 of the bar's width) is not paid. The threshold was compared on
+July to December 2024 only ([comparison](../results/explained_distance_2024.txt),
+[script](../scripts/compare_explained.py)); 0.01, 0.02 and 0.04 tied, at 2.9% to copies against 8.6% without
+the rule. The floor is **0.0128**.
 
 ### What changed, and how it was chosen
 The earlier design ([run kept](../results/simulate_results_width_calibration.json)) added error quantiles,
 scaled by the bar's width, to the miner's median. A constant in MW survived that. Now the median is first
 refitted to past outturns, and a group member must add more (lower bound 0.006, was 0.003). The floor is
-**0.0124**, recalibrated on July to December 2024.
+recalibrated on July to December 2024.
 
 Variants were compared on July to December 2024 only, with the rule fixed beforehand: lowest total share to
 copies, then highest share to honest miners ([comparison](../results/calibration_variants_2024.txt),
@@ -79,5 +81,5 @@ those months it paid noisy copies 10 to 18%.
 
 ## Next
 1. Test satellite data.
-2. Close the blended-copy and midday-shift holes.
+2. Test edits that depend on the weather, which the rule does not recognise.
 3. Measure on live rounds once the subnet is on testnet.

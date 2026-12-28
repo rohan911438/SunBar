@@ -15,7 +15,7 @@ bar's range. **The bar is corrected the same way.** So adding MW to a copied for
 stretching its range is corrected away, and echoing the bar gains nothing. A miner's own q10 and q90 are
 recorded but not scored. The feed applies the same correction, so customers get what was scored.
 
-Not cancelled: a blend of a copy with the bar, or a shift applied only at some hours ([SECURITY.md](SECURITY.md)).
+A blend with the bar or a shift at some hours is caught by the next step ([SECURITY.md](SECURITY.md)).
 
 ## 3. Loss and skill
 - Pinball loss averaged over q10, q50, q90.
@@ -25,14 +25,15 @@ Not cancelled: a blend of a copy with the bar, or a shift applied only at some h
 
 ## 4. Payout
 1. **Eligible:** `S_lo > 0.005`, 5+ scored days, 80%+ coverage each day.
-2. **Group** near-identical miners (mean quantile gap < 0.08 x bar width), oldest first. One representative per group.
+2. **Drop derived miners:** a later miner whose median can be rebuilt from earlier miners, the bar, the time of day and the horizon (mean remainder under 0.02 x bar width).
+   **Group** near-identical miners (mean quantile gap < 0.08 x bar width), oldest first. One representative per group.
 3. **Accept** a representative only if adding it to the average of accepted forecasts improves the loss (lower bound > 0.006).
 4. `weight = score / max(sum of scores, floor)`. The rest goes to the owner key and is **withheld**.
 
-Owner hotkeys are never grouped, combined or paid. The floor is 0.0124, set on July to December 2024. All constants are provisional.
+Owner hotkeys are never grouped, combined or paid. The floor is 0.0128, set on July to December 2024. All constants are provisional.
 
 ## Emissions
 Chain defaults are 18% owner, 41% miners, 41% validators and stakers. Miner emission sent to the owner key is burned or recycled.
 
-**Open issue:** in the 2025 simulation **17% of the miner share was withheld** ([EVALUATION.md](EVALUATION.md)),
+**Open issue:** in the 2025 simulation **19% of the miner share was withheld** ([EVALUATION.md](EVALUATION.md)),
 and the chain's limit on burning needs a testnet check.

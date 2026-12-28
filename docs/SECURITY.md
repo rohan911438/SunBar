@@ -11,8 +11,8 @@ Share of the miner reward on real 2025 data ([EVALUATION.md](EVALUATION.md)); pi
 | Copy shifted by a constant, or rescaled | Median is refitted to past outturns | 0% (3.6 to 4.5% without grouping) |
 | 20 slightly noisy copies | Grouping | 0% (30.6% without grouping) |
 | Widen the range | Only the median is scored | 0% |
-| **Blend a copy with the bar** | None beyond grouping | **Open: paid 12.1%** |
-| **Shift a copy at midday only** | Grouping, partly | **Open: paid 11.6%** |
+| Shift a copy at some hours or one horizon | Rebuilt from earlier miners and public facts, so not paid | 0% |
+| **Blend a copy with the bar** | Same rule, partly | **Open: paid 3.1%** (was 12.1%) |
 | Repost another miner's ciphertext | Hotkey sealed inside the message | Rejected: sealed by a different key |
 | Commit after the close | Entries read at the close block | Never read |
 | Overwrite with another round's message | Round sealed inside | Rejected: wrong round |
@@ -22,9 +22,11 @@ Share of the miner reward on real 2025 data ([EVALUATION.md](EVALUATION.md)); pi
 | Owner favours itself | Owner keys excluded from pay | Tested; owner still controls code and bar |
 
 ## Known limits
-- **A copier who changes the shape of a forecast can be paid.** The correction removes a constant shift and a
-  rescaling. It does not remove a blend with the bar or a shift at some hours only. Both need the attacker to
-  run the same public model as an honest miner, since no forecast is visible before the close.
+- **A copier with a cleverer edit can be paid.** The rule recognises linear edits using the bar, the time of
+  day and the horizon. An edit that depends on something else, such as cloud cover, is not recognised. Blended
+  copies still earn a little, from evaluation windows where the original did not qualify.
+- **The original must register first.** The rule treats the later miner as the copy. An honest miner that
+  registers after a near-identical one is not paid.
 - **Sybil resistance is partial.** Variants further apart than the grouping distance count as separate miners.
 - Honest miners with near-identical models collapse into one paid place.
 - Truth is a modelled estimate that gets revised; Sunbar scores it once, 6 hours after the period.

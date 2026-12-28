@@ -47,6 +47,6 @@ Read: protocol, chain, validator, ledger, scoring, bar, inputs, collector, feed,
 Not checked: a screen reader, real phones, other browsers.
 
 ## Economic attacks
-See [SECURITY.md](SECURITY.md). The shifted copy (30%) is fixed. **Blended and midday-shifted copies are still paid** (about 12% each).
+See [SECURITY.md](SECURITY.md). The shifted copy (30%) and the part-time shifts are fixed. **A blended copy is still paid about 3%.**
 
 Also fixed: the feed averaged miners' raw numbers, not the corrected forecasts that had been scored.
