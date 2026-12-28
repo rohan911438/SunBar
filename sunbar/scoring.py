@@ -22,8 +22,8 @@ class Config:
     representative_tolerance: float = 0.01
     marginal_floor: float = 0.003
     payout_floor: float = 0.0145    # set on Jul-Dec 2024, see scripts/simulate.py
-    rebuild_range: bool = True     # pay for the median only; the validator builds every range
-    min_range_items: int = 50
+    calibrate: bool = True         # pay for the median's information; the validator builds every quantile
+    min_calibration_items: int = 50
 
 
 def pinball(y, q):
@@ -56,25 +56,47 @@ class _Window:
         return float(point), float(np.percentile(boot, self.pct))
 
 
-def rebuild_range(y, bar, day, q, min_items=50):
-    """Replace a miner's quantiles with ones built from its median's own past errors.
+def _design(mid, bar):
+    """What a median is corrected from. Any shift, rescaling or blend with the bar of `mid` spans the
+    same columns, so it is corrected back to exactly the same forecast."""
+    width = bar[:, 2] - bar[:, 0]
+    return np.stack([np.ones(len(mid)), mid / 1000, bar[:, 1] / 1000, width / 1000], axis=1)
 
-    Only q50 is taken from the miner, so widening, narrowing or shifting someone
-    else's range changes nothing. Errors are measured in units of the bar's width
-    and only earlier days are used; until there are enough, the bar's shape is used.
+
+def _width(bar):
+    return np.maximum(bar[:, 2] - bar[:, 0], 1.0)
+
+
+def fit_calibration(y, bar, mid):
+    """(coefficients, error quantiles in units of the bar's width) from the items given."""
+    x, width = _design(mid, bar), _width(bar)
+    beta = np.linalg.lstsq(x / width[:, None], y / width, rcond=None)[0]
+    return beta, np.quantile((y - x @ beta) / width, TAUS)
+
+
+def apply_calibration(beta, errors, bar, mid):
+    """Quantiles for new items. Sorted, never below zero, NaN where the miner sent nothing."""
+    out = (_design(mid, bar) @ beta)[:, None] + _width(bar)[:, None] * errors
+    out[np.isnan(mid)] = np.nan
+    return np.sort(np.clip(out, 0, None), axis=1)
+
+
+def calibrate(y, bar, day, q, min_items=50):
+    """Replace a miner's quantiles with the validator's own, built from its median.
+
+    Only q50 is taken from the miner. Each day is corrected using earlier days alone; until there
+    are enough of them everyone is scored as the bar.
     """
     mid = q[:, 1]
-    width = np.maximum(bar[:, 2] - bar[:, 0], 1.0)
-    out = mid[:, None] + (bar - bar[:, 1:2])
-    error = (y - mid) / width
-    known = ~np.isnan(error)
-    for d in np.unique(day):
-        past = error[known & (day < d)]
-        if len(past) >= min_items:
-            today = day == d
-            out[today] = mid[today, None] + width[today, None] * np.quantile(past, TAUS)
+    out = bar.astype("float64").copy()
     out[np.isnan(mid)] = np.nan
-    return np.sort(out, axis=1)
+    known = ~np.isnan(mid)
+    for d in np.unique(day):
+        past = known & (day < d)
+        if past.sum() >= min_items:
+            today = day == d
+            out[today] = apply_calibration(*fit_calibration(y[past], bar[past], mid[past]), bar[today], mid[today])
+    return out
 
 
 def _filled(q, bar):
@@ -96,16 +118,22 @@ def allocate(y, bar, day, forecasts, registered, seed=0, cfg=Config(), owner=())
     """Return (weights by miner, withheld share, diagnostics).
 
     registered: {miner: registration order, smaller is older}
-    Only each miner's median is scored (see rebuild_range) unless cfg.rebuild_range is off.
+    Only each miner's median is used (see calibrate) unless cfg.calibrate is off.
     owner: the subnet owner's own hotkeys, never grouped, combined or paid
     """
     win = _Window(day, cfg, seed)
     width = float(np.mean(bar[:, 2] - bar[:, 0]))
     before = (win.days < win.days[-1]).astype(float)
-    if cfg.rebuild_range:
-        # The bar gets exactly the same calibration as every miner, so echoing it gains nothing.
-        forecasts = {m: rebuild_range(y, bar, day, q, cfg.min_range_items) for m, q in forecasts.items()}
-        bar = rebuild_range(y, bar, day, bar, cfg.min_range_items)
+    calibration = {}
+    if cfg.calibrate:
+        # What to apply to each miner's next median, so that what is served is what was scored.
+        for m, q in forecasts.items():
+            known = ~np.isnan(q[:, 1])
+            if known.sum() >= cfg.min_calibration_items:
+                calibration[m] = fit_calibration(y[known], bar[known], q[known, 1])
+        # The bar gets exactly the same correction as every miner, so echoing it gains nothing.
+        forecasts = {m: calibrate(y, bar, day, q, cfg.min_calibration_items) for m, q in forecasts.items()}
+        bar = calibrate(y, bar, day, bar, cfg.min_calibration_items)
     base = pinball(y, bar)
 
     skill_lo, prior, eligible = {}, {}, []
@@ -153,4 +181,5 @@ def allocate(y, bar, day, forecasts, registered, seed=0, cfg=Config(), owner=())
     denom = max(sum(score.values()), cfg.payout_floor)
     weights = {m: s / denom for m, s in score.items()}
     withheld = max(0.0, 1.0 - sum(weights.values()))
-    return weights, withheld, {"skill_lo": skill_lo, "eligible": eligible, "groups": groups}
+    return weights, withheld, {"skill_lo": skill_lo, "eligible": eligible, "groups": groups,
+                               "calibration": calibration}
