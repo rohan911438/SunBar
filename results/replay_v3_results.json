@@ -287,28 +287,48 @@
    "skill": 7.44,
    "skill_lo": 6.68,
    "winter_skill": 5.91,
-   "winter_lo": 4.49
+   "winter_lo": 4.49,
+   "mae_neso": 702.3,
+   "mae_bar": 502.1,
+   "mae_model": 471.1,
+   "cover_bar": 75.8,
+   "cover_model": 75.6
   },
   "2": {
    "n": 7782,
    "skill": 7.99,
    "skill_lo": 7.24,
    "winter_skill": 5.38,
-   "winter_lo": 3.84
+   "winter_lo": 3.84,
+   "mae_neso": 701.4,
+   "mae_bar": 549.8,
+   "mae_model": 510.8,
+   "cover_bar": 75.1,
+   "cover_model": 76.0
   },
   "4": {
    "n": 7781,
    "skill": 7.66,
    "skill_lo": 6.82,
    "winter_skill": 4.28,
-   "winter_lo": 2.92
+   "winter_lo": 2.92,
+   "mae_neso": 685.9,
+   "mae_bar": 571.8,
+   "mae_model": 531.8,
+   "cover_bar": 75.3,
+   "cover_model": 75.2
   },
   "6": {
    "n": 7792,
    "skill": 6.87,
    "skill_lo": 6.08,
    "winter_skill": 3.55,
-   "winter_lo": 2.2
+   "winter_lo": 2.2,
+   "mae_neso": 677.3,
+   "mae_bar": 573.8,
+   "mae_model": 535.3,
+   "cover_bar": 75.5,
+   "cover_model": 75.4
   }
  }
 }

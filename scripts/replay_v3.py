@@ -98,8 +98,12 @@ def main():
             m = test & (d.lead == h).to_numpy()
             S, lo = R.skill(lb[m], lm[m], d.day[m].to_numpy(), rng)
             Sw, low = R.skill(lb[m & winter], lm[m & winter], d.day[m & winter].to_numpy(), rng)
+            mae = lambda v: round(float(np.abs(y[m] - v[m]).mean()), 1)
+            cover = lambda v: round(100 * float(((y[m] >= v[m, 0]) & (y[m] <= v[m, 2])).mean()), 1)
             res["leads_2025"][h] = {"n": int(m.sum()), "skill": round(100 * S, 2), "skill_lo": round(100 * lo, 2),
-                                    "winter_skill": round(100 * Sw, 2), "winter_lo": round(100 * low, 2)}
+                                    "winter_skill": round(100 * Sw, 2), "winter_lo": round(100 * low, 2),
+                                    "mae_neso": mae(d.N.to_numpy()), "mae_bar": mae(bar[:, 1]), "mae_model": mae(q[:, 1]),
+                                    "cover_bar": cover(bar), "cover_model": cover(q)}
             print(h, res["leads_2025"][h], flush=True)
     (ROOT / "results" / "replay_v3_results.json").write_text(json.dumps(res, indent=1))
 
