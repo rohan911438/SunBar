@@ -19,6 +19,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <canvas id="sky" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
+  <button class="motion" id="motion" type="button" aria-pressed="false">Pause motion</button>
 
   <header class="nav">
     <a class="brand" href="./"><span class="sun-dot" aria-hidden="true"></span>Sunbar</a>
@@ -34,7 +35,7 @@
 
   <main id="main">
     <section class="hero" data-scene="0">
-      <p class="eyebrow">A Bittensor subnet design · testnet in progress</p>
+      <p class="eyebrow">A Bittensor subnet design · testnet subnet 806</p>
       <h1><span class="line">Pay only for</span> <span class="line"><em>new</em> light.</span></h1>
       <p class="lede">Miners forecast Great Britain's solar output 1 to 6 hours ahead and seal it before the answer exists. Exact copies, echoes of the public forecast and stretched ranges earn nothing.</p>
       <div class="actions">
@@ -85,8 +86,8 @@
         <tbody>
           <tr><th scope="row">Message format, scoring, payout</th><td class="ok">Built and tested</td></tr>
           <tr><th scope="row">Sealed commit and reveal</th><td class="ok">Proven on a local chain (runtime spec 603)</td></tr>
-          <tr><th scope="row">Miner, validator, collector, feed</th><td class="ok">Built, running on the local chain</td></tr>
-          <tr><th scope="row">Testnet NetUID</th><td class="no">Not registered yet</td></tr>
+          <tr><th scope="row">Miner, validator, collector, feed</th><td class="ok">Built, running on testnet</td></tr>
+          <tr><th scope="row">Testnet NetUID</th><td class="ok">806</td></tr>
           <tr><th scope="row">Outside miners or customers</th><td class="no">None yet</td></tr>
         </tbody>
       </table>
@@ -99,7 +100,7 @@
         <pre><code id="cmd">git clone https://github.com/rohan911438/SunBar &amp;&amp; cd SunBar
 pip install -r requirements.txt
 bash scripts/download_data.sh
-python neurons/miner.py --netuid &lt;NETUID&gt; --wallet &lt;NAME&gt;</code></pre>
+python neurons/miner.py --netuid 806 --wallet &lt;NAME&gt;</code></pre>
         <button class="btn" id="copy" type="button">Copy</button>
       </div>
       <div class="actions">
