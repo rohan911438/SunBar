@@ -1,32 +1,23 @@
 """Historical replay: does a simple model beat the bar? Train 2024, test 2025 (one run, fixed settings)."""
-import json, pathlib
+import json, pathlib, sys
 import numpy as np, pandas as pd, lightgbm as lgb
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from sunbar import bar as B, data
+
 D = ROOT / "data"
-LEADS = (1, 2, 4, 6)
-TAUS = (0.1, 0.5, 0.9)
-H = pd.Timedelta("1h")
+LEADS = B.LEADS
+TAUS = B.TAUS
 M = pd.Timedelta("1min")
 
 
 def neso():
-    cols = ["DATE_GMT", "TIME_GMT", "EMBEDDED_SOLAR_FORECAST", "Forecast_Datetime"]
-    f = pd.concat(pd.read_csv(D / f"neso_embedded_archive_{y}.csv", usecols=cols) for y in (2024, 2025))
-    hm = f.TIME_GMT.str[:5]
-    f["end"] = pd.to_datetime(f.DATE_GMT.str[:10], utc=True) + pd.to_timedelta(hm + ":00")
-    f["issued"] = pd.to_datetime(f.Forecast_Datetime, utc=True, format="mixed")
-    f = f.rename(columns={"EMBEDDED_SOLAR_FORECAST": "N"})[["end", "issued", "N"]]
-    return f.drop_duplicates(["end", "issued"]).sort_values("issued").astype({"N": "float32"})
+    return data.join_neso(data.read_neso(D / f"neso_embedded_archive_{y}.csv") for y in (2024, 2025))
 
 
 def pvlive():
-    rows = []
-    for y in (2024, 2025, 2026):
-        rows += json.load(open(D / f"pvlive_{y}.json"))["data"]
-    a = pd.DataFrame(rows, columns=["gsp", "end", "y", "cap", "updated"])
-    a["end"] = pd.to_datetime(a.end, utc=True)
-    return a.drop_duplicates("end").set_index("end").sort_index()[["y", "cap"]]
+    return data.read_pvlive(D / f"pvlive_{y}.json" for y in (2024, 2025, 2026))
 
 
 def weather():
@@ -44,57 +35,15 @@ def weather():
     return w.reindex(half).interpolate(limit=4)
 
 
-def latest_issue(f, ends, cutoffs):
-    """NESO value for each period from the newest file issued at or before its cutoff."""
-    q = pd.DataFrame({"end": ends, "cut": cutoffs, "i": np.arange(len(ends))}).sort_values("cut")
-    m = pd.merge_asof(q, f, left_on="cut", right_on="issued", by="end",
-                      direction="backward", tolerance=pd.Timedelta("12h")).sort_values("i")
-    return m.N.to_numpy("float64"), ((m.cut - m.issued) / H).to_numpy("float64")
-
-
 def build():
     f, a, w = neso(), pvlive(), weather()
     ends = pd.date_range("2024-01-02", "2025-12-31 23:30", freq="30min", tz="UTC")
-    out = []
-    for h in LEADS:
-        cut = ends - h * H - 75 * M          # round close (H-15m) minus 30 min publication delay
-        last = ends - h * H - 90 * M         # newest actual a miner could rely on
-        N, age = latest_issue(f, ends, cut)
-        Nl, _ = latest_issue(f, last, cut)
-        d = pd.DataFrame({"end": ends, "lead": h, "N": N, "age": age,
-                          "y": a.y.reindex(ends).to_numpy(), "cap": a.cap.reindex(ends).to_numpy(),
-                          "y_last": a.y.reindex(last).to_numpy(), "N_last": Nl})
-        d["day"] = d.end.dt.floor("D")
-        d["slot"] = d.end.dt.hour * 2 + d.end.dt.minute // 30
-        light = d[(d.N >= 200) & d.y.notna()]
-        g = light.groupby("day")[["y", "N"]].sum()
-        g = g.reindex(pd.date_range(g.index[0], g.index[-1], freq="D", tz="UTC"))
-        roll = g.rolling(14, min_periods=7).sum().shift(1)
-        d["r14"] = d.day.map(roll.y / roll.N)
-        d["delta"] = (d.y_last - d.r14 * d.N_last).fillna(0.0)
-        out.append(d)
-    return pd.concat(out, ignore_index=True), w
+    return B.build_items(f, a, ends), w
 
 
 def add_bar(d):
-    d = d[(d.N >= 200) & d.y.notna() & d.r14.notna()].copy()
-    d["p"], alphas = np.nan, {}
-    for h in LEADS:
-        m = d.lead == h
-        tr = d[m & (d.day.dt.year == 2024)]
-        grid = np.linspace(0, 1.2, 61)
-        alphas[h] = float(grid[np.argmin([np.abs(tr.y - tr.r14 * tr.N - al * tr.delta).mean() for al in grid])])
-        d.loc[m, "p"] = d.r14[m] * d.N[m] + alphas[h] * d.delta[m]
-    d["e"] = (d.y - d.p) / d.N
-    d = d.sort_values(["lead", "slot", "day"])
-    for t in TAUS:
-        d[f"eq{int(t*100)}"] = d.groupby(["lead", "slot"]).e.transform(
-            lambda s: s.rolling(60, min_periods=20).quantile(t).shift(1))
-    d = d.dropna(subset=["eq10", "eq50", "eq90"]).copy()
-    for t in TAUS:
-        k = int(t * 100)
-        d[f"b{k}"] = d.p + d.N * d[f"eq{k}"]
-    return d.sort_values(["end", "lead"]).reset_index(drop=True), alphas
+    alphas = B.fit_alphas(d, d.day.dt.year == 2024)
+    return B.add_bar(d, alphas), alphas
 
 
 def features(d, w, use_weather=True):
