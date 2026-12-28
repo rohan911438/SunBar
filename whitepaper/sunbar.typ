@@ -72,7 +72,7 @@
   #set par(first-line-indent: 0em)
   #set text(size: 9.5pt)
   #align(center, strong[Abstract])
-  A forecast market should pay for information, not for participation. We describe Sunbar, a design for a Bittensor subnet in which independent miners issue probabilistic forecasts of Great Britain's national solar generation one to six hours ahead. Forecasts are sealed with timelock encryption, scored by pinball loss against published outturn, and measured against a baseline that already contains the system operator's free forecast and two inexpensive corrections to it. A miner is rewarded only for the reduction in loss it contributes beyond that baseline and beyond the forecasts already accepted; near-identical submissions share a single place, and unearned reward is withheld. We specify the protocol, state what the mechanism provably prevents and what it does not, and test its central premise on two years of real data. Over 2025, the operator's forecast had a mean absolute error of 702 MW one hour ahead; the corrected baseline reduces this to 502 MW. A small reference model, chosen on 2024 data alone, improved on that baseline by a further 1.4% to 2.7% in pinball loss, with a positive lower confidence bound at all four horizons. This is below the 3% we had set as the bar for proceeding, and we report it as such. The network protocol has been run on a local development chain, not yet on testnet.
+  A forecast market should pay for information, not for participation. We describe Sunbar, a design for a Bittensor subnet in which independent miners issue probabilistic forecasts of Great Britain's national solar generation one to six hours ahead. Forecasts are sealed with timelock encryption, scored by pinball loss against published outturn, and measured against a baseline that already contains the system operator's free forecast and two inexpensive corrections to it. A miner is rewarded only for the reduction in loss it contributes beyond that baseline and beyond the forecasts already accepted; near-identical submissions share a single place, and unearned reward is withheld. We specify the protocol, state what the mechanism provably prevents and what it does not, and test its central premise on two years of real data. Over 2025, the operator's forecast had a mean absolute error of 702 MW one hour ahead; the corrected baseline reduces this to 502 MW. A small reference model using five weather models, with settings chosen on 2024 data alone, improved on that baseline by a further 6.9% to 8.0% in pinball loss, above the 3% we had set as the bar for proceeding; 2025 had been examined with two earlier models, so this is not a clean out-of-sample result. The protocol now runs on a public test network.
 ]
 
 = Introduction
@@ -83,7 +83,7 @@ The difficulty in buying a forecast is that its value is visible only afterwards
 
 A Bittensor subnet is a natural setting for such a contest. Outturn arrives every half hour, scoring is arithmetic rather than judgement, and contributors are free to differ in their weather sources and models. The risk is equally clear. Open participation invites copying, identity splitting and payment for trivial adjustments. The contribution of this paper is a protocol and reward rule built around those three failures, together with an explicit account of what remains open.
 
-Our thesis is that *public solar forecasts leave measurable, correctable error, and that an open contest can buy the part which simple corrections cannot reach*. The first half is supported by the measurements of @sec-evidence: two one-line corrections remove between 15% and 29% of the average error. The second half is supported only weakly so far: one small model adds a little more. Sunbar exists to find out how much further independent contributors can go, and to pay them only if they do.
+Our thesis is that *public solar forecasts leave measurable, correctable error, and that an open contest can buy the part which simple corrections cannot reach*. The first half is supported by the measurements of @sec-evidence: two one-line corrections remove between 15% and 29% of the average error. The second half is supported by one small model that adds more, on data that is not perfectly unseen. Sunbar exists to find out how much further independent contributors can go, and to pay them only if they do.
 
 = Goals and threat model
 
@@ -339,17 +339,17 @@ Items are daylight periods, defined by a NESO forecast of at least 200 MW. Each 
 #figure(
   booktabs((1fr, auto, auto, auto, auto, auto),
     ([Horizon], [NESO], [Corrected bar], [Model], [Bar vs NESO], [Model vs NESO]),
-    [1 hour], [702], [502], [496], [−28.5%], [−29.3%],
-    [2 hours], [701], [550], [543], [−21.6%], [−22.6%],
-    [4 hours], [686], [572], [567], [−16.6%], [−17.4%],
-    [6 hours], [677], [574], [568], [−15.3%], [−16.2%],
+    [1 hour], [702], [502], [471], [−28.5%], [−32.9%],
+    [2 hours], [701], [550], [511], [−21.6%], [−27.2%],
+    [4 hours], [686], [572], [532], [−16.6%], [−22.5%],
+    [6 hours], [677], [574], [535], [−15.3%], [−21.0%],
   ),
   caption: [Mean absolute error of the central forecast in MW, 2025.],
 ) <tab-mae>
 
 #figure(
   canvas(120pt, {
-    let rows = (([1 h], 702, 502, 496), ([2 h], 701, 550, 543), ([4 h], 686, 572, 567), ([6 h], 677, 574, 568))
+    let rows = (([1 h], 702, 502, 471), ([2 h], 701, 550, 511), ([4 h], 686, 572, 532), ([6 h], 677, 574, 535))
     for (i, r) in rows.enumerate() {
       let x = 40pt + i * 100pt
       for (j, v) in (r.at(1), r.at(2), r.at(3)).enumerate() {
@@ -361,7 +361,7 @@ Items are daylight periods, defined by a NESO forecast of at least 200 MW. Each 
     seg(30pt, 94pt, 432pt, 94pt)
     note(96pt, 110pt, w: 250pt)[white: NESO · grey: corrected bar · black: reference model]
   }),
-  caption: [The same errors. Most of the gain comes from the bar's corrections; the model adds a small further step.],
+  caption: [The same errors. Most of the gain comes from the bar's corrections; the model adds a smaller further step.],
 ) <fig-mae>
 
 Over daylight items in 2025 the NESO figure averaged about 8% below PV_Live. Part of the gap in @tab-mae is this consistent difference in level, which any user could remove. That is why it belongs inside the bar and earns no reward.
@@ -371,22 +371,22 @@ Over daylight items in 2025 the NESO figure averaged about 8% below PV_Live. Par
 #figure(
   booktabs((1fr, auto, auto, auto, auto),
     ([Horizon], [Skill over bar], [Lower bound], [Winter skill], [80% range covers]),
-    [1 hour], [2.66%], [1.95%], [3.76%], [75.9%],
-    [2 hours], [2.42%], [1.72%], [2.88%], [76.1%],
-    [4 hours], [1.76%], [1.06%], [1.81%], [75.5%],
-    [6 hours], [1.40%], [0.63%], [1.18%], [75.6%],
+    [1 hour], [7.44%], [6.68%], [5.91%], [75.6%],
+    [2 hours], [7.99%], [7.24%], [5.38%], [76.0%],
+    [4 hours], [7.66%], [6.82%], [4.28%], [75.2%],
+    [6 hours], [6.87%], [6.08%], [3.55%], [75.4%],
   ),
   caption: [Reference model against the full bar, 2025: pinball skill, its 20th-percentile bound over resampled days, the same skill for November to February, and coverage of the $q_(0.1)$ to $q_(0.9)$ interval.],
 ) <tab-skill>
 
-The reference model is deliberately small: a gradient-boosted correction to the bar's median, shrunk halfway towards the bar, with a range taken from its own errors over the previous 60 days. Its settings were chosen from nine candidates using July to December 2024.
+The reference model is deliberately small: a gradient-boosted correction to the bar's median, applied at half strength, with a range taken from its own errors. Its inputs include day-old radiation forecasts from five weather models. Settings, and the decision to use these inputs, were fixed on July to December 2024.
 
-*What did not work.* Our first model, which predicted all three quantiles directly, was 2.8% to 4.5% _worse_ than the bar, and its 80% range covered only about 53% of outcomes. The model reported here was designed after seeing that failure. Its settings never used 2025, but the decision to try again did, and the result should be read with that in mind. The replay also uses revised outturn, which is cleaner than what is available live.
+*What did not work.* Our first model, which predicted all three quantiles directly, was 2.8% to 4.5% _worse_ than the bar. A second, with a single blended weather input, reached 1.4% to 2.7% and missed our 3% condition. The model reported here is the third to be tried on 2025, so the figures should be read as optimistic. The gain is also larger than on the 2024 selection window (mean 3.0%), for reasons we have not tested. The replay uses revised outturn, which is cleaner than what is available live, and the payout simulation was run with the second model.
 
 = Why the design can work
 
 + *The baseline is visibly beatable.* Simple corrections cut the operator's error by 15% to 29% on a full year of data.
-+ *There is signal beyond the corrections.* A small model on free weather data improved on the bar at all four horizons, including in winter. Miners may bring satellite imagery, more weather models and finer spatial data, none of which the reference model uses. Whether they will add much is untested.
++ *There is signal beyond the corrections.* A small model on free weather data improved on the bar at all four horizons, including in winter. Miners may bring satellite imagery, further weather models and finer spatial data. Whether they will add much is untested.
 + *Cheating has to beat arithmetic.* The outcome does not exist when the forecast is sealed, so it cannot be looked up, and Propositions 1 and 2 remove the two cheapest strategies.
 + *Feedback is fast.* A day offers about 13 daylight periods per horizon in December and 30 in June, far more settled outcomes than markets that wait weeks.
 + *Participation is cheap.* The reference model trains on an ordinary processor, so an independent miner needs no accelerator.
@@ -394,7 +394,7 @@ The reference model is deliberately small: a gradient-boosted correction to the 
 
 = Evaluation <sec-eval>
 
-We set a condition for proceeding before running the replay: on a later period than the training data, *mean pinball loss should improve on the full bar by at least 3% at some horizon, with a positive day-resampled lower bound and no deterioration in winter*. The replay of @sec-evidence meets the second and third parts and misses the first, reaching 2.7%. The condition is therefore not yet met. The next step is to test richer inputs, chiefly more weather models and satellite observations, against the same condition.
+We set a condition for proceeding before running the replay: on a later period than the training data, *mean pinball loss should improve on the full bar by at least 3% at some horizon, with a positive day-resampled lower bound and no deterioration in winter*. The third model of @sec-evidence meets all three parts, with 6.9% to 8.0% on 2025. Because 2025 had already been examined, the test that remains is live scoring on the test network.
 
 Any further replay must not see what a live miner could not. Weather inputs are forecasts as issued one day ahead @openmeteo, never observations; NESO issue times are delayed by 30 minutes to reflect publication; and the latest actual is lagged by one further period, because archived data are cleaner than live data. Before outside miners join, the constants are published and reference attackers (echo, spreadsheet correction, interval widening, noisy copies, late and malformed messages) are run with their results reported.
 
@@ -406,7 +406,7 @@ Several weaknesses cannot be removed by the mechanism. The owner writes the code
 
 = Conclusion
 
-Sunbar treats a forecast as a claim made before the fact and settled against it. Its central choice is to pay only for information beyond a deliberately strong free baseline and beyond what has already been contributed. This removes payment for echoing and for exact duplication, limits it for noisy duplication, and leaves open the problems of a single operator with distinct models and of trust in the owner. A first replay shows that there is skill beyond the bar, but not yet as much as we asked for. The next step is to close that gap, or to show that it cannot be closed.
+Sunbar treats a forecast as a claim made before the fact and settled against it. Its central choice is to pay only for information beyond a deliberately strong free baseline and beyond what has already been contributed. This removes payment for echoing and for exact duplication, limits it for noisy duplication, and leaves open the problems of a single operator with distinct models and of trust in the owner. Replays show skill beyond the bar, above the level we asked for, though not on wholly unseen data. The next step is to see whether it survives live scoring, and whether others can add to it.
 
 #{
   set par(first-line-indent: 0em, justify: false)
