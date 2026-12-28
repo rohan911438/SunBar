@@ -43,7 +43,10 @@ def cast(d, good, other):
     rng = np.random.default_rng(0)
     noise = 0.1 * float(np.abs(y - good[:, 1]).mean())
     miners = {"weather_model": good, "no_weather_model": other, "echo_bar": bar.copy(),
-              "widened": good + np.array([-200.0, 0, 200.0]), "shifted": good + 100.0, "exact_copy": good.copy()}
+              "widened": good + np.array([-200.0, 0, 200.0]), "shifted": good + 100.0, "exact_copy": good.copy(),
+              "shifted_down": good - 100.0, "scaled": good * 1.05, "blended": 0.7 * good + 0.3 * bar,
+              # 10:00 to 14:00 UTC only: the one trick the calibration does not cancel exactly
+              "midday_shift": good + 150.0 * d.slot.between(20, 27).to_numpy()[:, None]}
     for i in range(COPIES):
         miners[f"noisy_copy_{i}"] = good + rng.normal(0, noise, (len(y), 1))
     return y, bar, miners, noise
@@ -63,7 +66,8 @@ def windows(d, y, bar, miners, cfg):
 
 
 def shares(d, y, bar, miners, cfg):
-    groups = {k: [k] for k in ("weather_model", "no_weather_model", "echo_bar", "widened", "shifted", "exact_copy")}
+    groups = {k: [k] for k in ("weather_model", "no_weather_model", "echo_bar", "widened", "shifted", "exact_copy",
+                              "shifted_down", "scaled", "blended", "midday_shift")}
     groups["noisy_copies"] = [f"noisy_copy_{i}" for i in range(COPIES)]
     total, n = {k: 0.0 for k in [*groups, "withheld"]}, 0
     for w, withheld, _ in windows(d, y, bar, miners, cfg):
@@ -94,18 +98,20 @@ def main():
     out = {"copies": COPIES, "window_days": WINDOW, "payout_floor_from_2024": floor,
            "score_sums_2024": [round(v, 4) for v in sums],
            "evaluations_2024_accepting_nobody": sum(v == 0 for v in sums), "runs": {}}
-    cfgs = (("before_hardening", Config(rebuild_range=False, payout_floor=0.05)),
+    cfgs = (("before_hardening", Config(calibrate=False, payout_floor=0.05)),
             ("median_only_old_floor", Config(payout_floor=0.05)),
             ("median_only_new_floor", Config(payout_floor=floor)),
             ("new_without_grouping", Config(payout_floor=floor, group_distance=0.0)))
-    for name, lo, hi in (("2024_h2", "2024-07-01", "2025-01-01"), ("2025", "2025-01-01", "2026-01-01")):
+    periods = (("2024_h2", "2024-07-01", "2025-01-01"), ("2025", "2025-01-01", "2026-01-01"))
+    for name, lo, hi in periods[:1] if "--2024-only" in sys.argv else periods:
         part, y, bar, miners, noise = period(lo, hi)
         out["runs"][name] = {}
         for label, cfg in cfgs:
             out["runs"][name][label], n = shares(part, y, bar, miners, cfg)
             print(name, label, out["runs"][name][label], flush=True)
         out["runs"][name]["evaluations"], out["runs"][name]["noise_mw"] = n, round(noise, 1)
-    (R.ROOT / "results" / "simulate_results.json").write_text(json.dumps(out, indent=1) + "\n")
+    out_path = R.ROOT / ("data/simulate_2024_only.json" if "--2024-only" in sys.argv else "results/simulate_results.json")
+    out_path.write_text(json.dumps(out, indent=1) + "\n")
 
 
 if __name__ == "__main__":
