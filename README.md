@@ -1,160 +1,274 @@
-# Sunbar ☀️
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="Sunbar: a Bittensor subnet that pays only for new solar forecast information" width="100%">
+</p>
 
-**A Bittensor subnet that pays only for solar forecasts that add information.**
+<p align="center">
+  <a href="https://youtu.be/OwT3zTIXj_E"><img alt="Demo video" src="https://img.shields.io/badge/Demo-Watch_the_pitch-ff4d4d?style=for-the-badge&logo=youtube&logoColor=white"></a>
+  <a href="https://sunbar-sable.vercel.app"><img alt="Live website" src="https://img.shields.io/badge/Website-Live-ffb43a?style=for-the-badge"></a>
+  <a href="https://sunbar-sable.vercel.app/Sunbar-whitepaper.pdf"><img alt="Whitepaper" src="https://img.shields.io/badge/Whitepaper-PDF-7ad7ff?style=for-the-badge"></a>
+  <a href="docs/README.md"><img alt="Documentation" src="https://img.shields.io/badge/Docs-Read-8fe3a2?style=for-the-badge"></a>
+</p>
 
-Track 1 (Build a Subnet) · Bittensor Global Hackathon 2026 · **Testnet subnet `806`**
+<p align="center">
+  <b>Track 1: Build a Subnet · Bittensor Global Hackathon 2026</b><br>
+  <img alt="Network" src="https://img.shields.io/badge/netuid-806_testnet-1f2a48">
+  <img alt="Python" src="https://img.shields.io/badge/python-3.12%2B-1f2a48">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-73-1f2a48">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-1f2a48">
+</p>
 
-| | |
+## 🎬 Pitch and demo
+
+<p align="center">
+  <a href="https://youtu.be/OwT3zTIXj_E">
+    <img src="https://img.youtube.com/vi/OwT3zTIXj_E/maxresdefault.jpg" alt="Watch the Sunbar pitch and demo video" width="80%">
+  </a><br>
+  <a href="https://youtu.be/OwT3zTIXj_E"><b>▶ Watch the 3-minute pitch and demo</b></a>
+</p>
+
+| Start here | |
 |---|---|
-| **Live website** | <https://sunbar-sable.vercel.app> |
-| **Live scorecard** | <https://sunbar-sable.vercel.app/scorecard.html> |
-| **Whitepaper (PDF)** | <https://sunbar-sable.vercel.app/Sunbar-whitepaper.pdf> |
-| **Join as a miner** | [docs/MINING.md](docs/MINING.md) |
-| **Judging map** | [docs/TRACK.md](docs/TRACK.md) |
+| 🎬 **Pitch / demo video** | <https://youtu.be/OwT3zTIXj_E> |
+| 🌐 **Live website** | <https://sunbar-sable.vercel.app> |
+| 📊 **Live scorecard** | <https://sunbar-sable.vercel.app/scorecard.html> |
+| 📄 **Whitepaper** | <https://sunbar-sable.vercel.app/Sunbar-whitepaper.pdf> |
+| ⛏️ **Join as a miner** | [docs/MINING.md](docs/MINING.md) |
+| ⚖️ **Judging map** | [docs/TRACK.md](docs/TRACK.md) |
+
+## Contents
+
+[Problem](#-the-problem) · [Solution](#-the-solution) · [A round](#-anatomy-of-a-round) ·
+[Incentives](#-incentive-mechanism) · [The maths](#-the-maths) · [Anti-cheat](#-security-and-anti-cheat) ·
+[Results](#-results) · [Architecture](#-architecture) · [Design](#-design-decisions) ·
+[Whitepaper](#-whitepaper) · [Market](#-market-and-go-to-market) · [Run it](#-run-it) ·
+[Status](#-status-and-limitations) · [Roadmap](#-roadmap)
 
 ---
 
-## Contents
-[Problem](#the-problem) · [Solution](#the-solution) · [How a round works](#how-a-round-works) ·
-[Incentive mechanism](#incentive-mechanism) · [Anti-cheat](#security-and-anti-cheat) · [Results](#results) ·
-[Architecture](#architecture) · [Why Bittensor](#why-bittensor) · [Market](#market-and-go-to-market) ·
-[Run it](#run-it) · [Status and limitations](#status-and-limitations) · [Roadmap](#roadmap)
+## 🌥 The problem
 
-## The problem
-
-Solar output changes with cloud, and whoever has to schedule or balance it pays for the forecast error.
-Buying a better forecast is hard to do with confidence: its value only shows afterwards, and only against an
-alternative.
+Solar output changes with every cloud, and whoever schedules or balances it pays for the forecast error.
 
 A network that pays for forecasts has a sharper version of the same problem. Great Britain's system operator,
 NESO, already publishes a free solar forecast. A miner can copy it, apply a spreadsheet correction, or copy
 another miner, and look skilful. **Paying for accuracy alone pays for work nobody did.**
 
-## The solution
+## ✨ The solution
 
 Sunbar pays for **information that was not already there**.
 
-1. **A hard baseline, the "bar".** NESO's forecast, corrected for its recent level and latest error, with a
-   range built from its past errors. These corrections are free to anyone, so they earn nothing.
-2. **Sealed forecasts.** Miners commit before the answer exists, encrypted with a drand timelock. Nobody,
-   including the validator, can read a forecast before the round closes.
-3. **Pay for the margin.** A miner earns only for reducing the error of the bar and of the miners already
-   accepted. Copies and derived forecasts share or lose their place.
-4. **Withhold what was not earned.** If nobody adds accuracy, the feed serves the bar, the reward goes
-   unpaid and the public scorecard says so.
+```mermaid
+flowchart LR
+    A["🆓 NESO forecast<br/>free to anyone"] --> B["🔧 Free corrections<br/>recent level + latest error"]
+    B --> C{{"📏 THE BAR<br/>earns nothing"}}
+    C --> D["⛏️ Miner's sealed median"]
+    D --> E{"Better than the bar<br/>AND the other miners?"}
+    E -- yes --> F["💰 Paid for the margin"]
+    E -- no --> G["🚫 Nothing. Unearned<br/>reward is withheld"]
+    style C fill:#ffb43a,color:#0a0d18,stroke:#ff7a3a
+    style F fill:#1f6b45,color:#fff
+    style G fill:#6b2b2b,color:#fff
+```
+
+| Principle | What it means |
+|---|---|
+| **A hard baseline** | NESO's forecast, corrected for its recent level and latest error, is free to copy, so it earns nothing |
+| **Sealed first** | Forecasts are drand-timelocked. Nobody, the validator included, can read them before the round closes |
+| **Pay the margin** | A miner earns only for lowering the error of the bar and of the miners already accepted |
+| **Withhold the rest** | If nobody adds accuracy, the feed serves the bar and the reward goes unpaid |
 
 **The task:** Great Britain's national solar generation in MW, **1, 2, 4 and 6 hours ahead**, as three
-quantiles (low q10, middle q50, high q90). A round closes every half hour.
+quantiles (q10, q50, q90). A round closes every half hour.
 
-## How a round works
+## ⏱ Anatomy of a round
 
 ```mermaid
 sequenceDiagram
-    participant D as Public data
-    participant M as Miner
-    participant C as Bittensor chain
-    participant V as Validator
-    participant U as Users
+    autonumber
+    participant D as 🌐 Public data
+    participant M as ⛏️ Miner
+    participant C as ⛓️ Bittensor chain
+    participant V as ⚖️ Validator
+    participant U as 👥 Users
     D->>M: weather and NESO forecast
-    M->>C: 63-byte forecast, sealed with a timelock
-    Note over C: close, 15 minutes before the half hour
+    M->>C: 63-byte forecast, timelocked
+    Note over C: Close at H − 15 min
     V->>C: read sealed entries at the close block
     D->>V: inputs that build the bar
-    Note over C,V: drand releases the key, entries open
-    D->>V: actual output (PV_Live)
-    V->>V: score 6 hours after the period
+    Note over C,V: H − 10 min, drand releases the key
+    V->>V: open, check round, subnet, sender
+    D->>V: measured output (PV_Live)
+    Note over V: score 6 hours after each target period
     V->>C: set weights
-    V->>U: forecast feed and scorecard
+    V->>U: forecast feed and public scorecard
 ```
 
-The message carries the round, subnet and the sender's hotkey inside the encryption, so a copied ciphertext
-is rejected. Format and validator rules: [docs/PROTOCOL.md](docs/PROTOCOL.md).
+The round, subnet and sender's hotkey sit **inside** the encryption, so a copied ciphertext is rejected.
 
-## Incentive mechanism
+**The 63-byte message**
 
-Code: [`sunbar/scoring.py`](sunbar/scoring.py). Full description:
-[docs/INCENTIVE_MECHANISM.md](docs/INCENTIVE_MECHANISM.md).
+| Bytes | 0 | 1–2 | 3–34 | 35–38 | 39–62 |
+|---|---|---|---|---|---|
+| Field | version | netuid | miner hotkey | round id | 12 × `uint16`: q10, q50, q90 for 4 horizons |
 
-| Step | Rule | What it stops |
-|---|---|---|
-| 1. Median only | Only a miner's q50 is used. The validator refits it on past outturns and builds the range itself; the bar gets the same treatment | Stretched ranges, constant shifts, rescaling, echoing the bar |
-| 2. Skill | Pinball loss against the bar, recent days weighted more, 20th-percentile bound over resampled days | Lucky short runs |
-| 3. Eligibility | 5 or more scored days, 80% or more of each day's periods, lower bound above 0.5% | Cherry-picking easy periods |
-| 4. Derived miners | A later miner that can be rebuilt from earlier miners, the bar, time of day and horizon is not paid | Blends and part-time shifts of a copy |
-| 5. Grouping | Near-identical forecasts share one place | Sybil copies with added noise |
-| 6. Marginal gain | A miner is accepted only if it improves the combined forecast | Redundant miners |
-| 7. Payout | Weight follows the gain; the rest is **withheld**. The owner's own keys are never paid | Paying for nothing, owner self-dealing |
+## 🎯 Incentive mechanism
 
-## Security and anti-cheat
+```mermaid
+flowchart TD
+    S["Sealed forecasts, last 30 days"] --> R["1 · Refit the median<br/>validator builds its own quantiles"]
+    R --> K["2 · Skill against the bar<br/>pinball loss, recency weighted, bootstrap lower bound"]
+    K --> E{"3 · Eligible?<br/>≥5 days · ≥80% coverage · bound > 0.5%"}
+    E -- no --> Z["weight 0"]
+    E -- yes --> DV{"4 · Rebuildable from<br/>earlier miners + public facts?"}
+    DV -- yes --> Z
+    DV -- no --> GR["5 · Group near-identical miners<br/>one representative each"]
+    GR --> MG{"6 · Does it improve the<br/>combined forecast?"}
+    MG -- no --> Z
+    MG -- yes --> W["7 · Weight ∝ marginal gain"]
+    W --> H["Unclaimed share withheld"]
+```
+
+| Step | What it stops |
+|---|---|
+| Median only, refitted | Stretched ranges, constant shifts, rescaling, echoing the bar |
+| Recency-weighted bootstrap bound | Lucky short runs |
+| Coverage rule | Answering only the easy periods |
+| Derived-miner test | Blends and part-time shifts of a copy |
+| Grouping | Sybil copies with added noise |
+| Marginal gain | Redundant miners |
+| Withholding, owner excluded | Paying for nothing, owner self-dealing |
+
+Code: [`sunbar/scoring.py`](sunbar/scoring.py) · Full description: [docs/INCENTIVE_MECHANISM.md](docs/INCENTIVE_MECHANISM.md)
+
+## 🧮 The maths
+
+**The bar.** NESO's value $`N`$, scaled by the last 14 days' actual-to-forecast ratio $`r_{14}`$, plus a
+fitted share $`\alpha_h`$ of the latest error $`\delta`$, with a range from past errors:
+
+```math
+p = r_{14}\,N + \alpha_h\,\delta, \qquad b_\tau = p + N \cdot Q_\tau(\text{past errors}), \quad \tau \in \{0.1,\,0.5,\,0.9\}
+```
+
+**Only the median $`m`$ counts.** The validator fits $`a, c`$ on earlier days and rebuilds every quantile:
+
+```math
+q_\tau = a + c\,m + W \cdot \varepsilon_\tau, \qquad W = b_{0.9} - b_{0.1}
+```
+
+So a copy edited as $`m' = \alpha m + \beta`$ is corrected back to the **same** forecast, because
+$`\{1, m'\}`$ and $`\{1, m\}`$ span the same space.
+
+**Loss and skill.** Pinball loss, then a recency-weighted ratio against the bar:
+
+```math
+L(y,q) = \frac{1}{3}\sum_{\tau} \max\big(\tau (y-q_\tau),\; (\tau-1)(y-q_\tau)\big)
+\qquad
+S = 1 - \frac{\sum_d w_d \sum_{i \in d} L_{\text{miner},i}}{\sum_d w_d \sum_{i \in d} L_{\text{bar},i}}, \quad w_d = 2^{-(D-d)/4}
+```
+
+**Payout.** $`s_m`$ is the bootstrap lower bound of the miner's marginal gain, $`F = 0.0128`$ the floor:
+
+```math
+\text{weight}_m = \frac{s_m}{\max\left(\sum_j s_j,\; F\right)}, \qquad \text{withheld} = 1 - \sum_m \text{weight}_m
+```
+
+Every formula, constant and a worked example: **[docs/MATHEMATICS.md](docs/MATHEMATICS.md)**.
+
+## 🛡 Security and anti-cheat
 
 Share of the miner reward each trick took in a replay on real **2025** data. Every miner was run by us.
 
 | Trick | Share |
 |---|---|
-| Echo the bar | 0% |
-| Exact copy | 0% |
-| 20 slightly noisy copies | 0% |
-| Widened range | 0% |
-| Copy shifted up or down, or rescaled | 0% |
-| Copy shifted at some hours or one horizon only | 0% |
-| **Copy blended 70:30 with the bar** | **3.1% (still open)** |
+| Echo the bar | ✅ 0% |
+| Exact copy | ✅ 0% |
+| 20 slightly noisy copies | ✅ 0% |
+| Widened range | ✅ 0% |
+| Copy shifted up or down, or rescaled | ✅ 0% |
+| Copy shifted at some hours or one horizon only | ✅ 0% |
+| Copy blended 70:30 with the bar | ⚠️ **3.1% (still open)** |
 
-Replays of a ciphertext, late commits, wrong-round messages and impossible values are rejected by the
-validator. Known holes are listed openly in [docs/SECURITY.md](docs/SECURITY.md): an edit that depends on
-other information, such as cloud cover, is not recognised.
+Replays of a ciphertext, late commits, wrong-round messages and impossible values are rejected. Threat
+model and known holes: [docs/SECURITY.md](docs/SECURITY.md).
 
-## Results
+## 📈 Results
 
-Replay on historical data: trained on the past only, 2025 as the test year.
+Replay: trained on the past only, 2025 as the test year. Average error of the middle forecast one hour ahead:
 
-**Average error of the middle forecast (MW, lower is better)**
+```mermaid
+xychart-beta
+    title "Mean absolute error, 1 hour ahead (MW, lower is better)"
+    x-axis ["NESO (free)", "Corrected bar", "Reference model"]
+    y-axis "MW" 0 --> 750
+    bar [702, 502, 471]
+```
 
-| Horizon | NESO | Corrected bar | Reference model |
-|---|---|---|---|
-| 1 h | 702 | 502 | **471** |
-| 2 h | 701 | 550 | **511** |
-| 4 h | 686 | 572 | **532** |
-| 6 h | 677 | 574 | **535** |
+| Horizon | NESO | Corrected bar | Reference model | Skill beyond bar |
+|---|---|---|---|---|
+| 1 h | 702 | 502 | **471** | 7.4% |
+| 2 h | 701 | 550 | **511** | 8.0% |
+| 4 h | 686 | 572 | **532** | 7.7% |
+| 6 h | 677 | 574 | **535** | 6.9% |
 
-- Simple corrections alone cut the public forecast's error by **15% to 29%**. That is why they are inside
-  the bar.
-- The reference model (LightGBM on free data from five weather models) adds **6.9% to 8.0%** skill beyond the
-  bar, above the 3% pass mark we set in advance. Winter is weaker (3.6% to 5.9%).
-- In the payout replay the weather model took **78.2%** of the miner reward, a model without weather data 0%,
-  and 18.7% was withheld.
+**First live scores (testnet, 28 December 2026):** over 8 half-hours the served forecast averaged **50 MW**
+error against NESO's **75 MW**, with 100% of outturns inside the range. The served value was the corrected
+bar (no miner has qualified yet), and one winter afternoon is far too little to conclude anything.
+[Live scorecard →](https://sunbar-sable.vercel.app/scorecard.html)
 
-> **Read before quoting.** 2025 was examined several times while the model and rules were being built, so
-> these are not clean out-of-sample figures. Live rounds are the real test. Failed attempts are kept in
-> [docs/EVALUATION.md](docs/EVALUATION.md) and [`results/`](results).
+> [!NOTE]
+> 2025 was examined several times while the model and rules were being built, so the replay is not a clean
+> out-of-sample test. Failed attempts are kept in [docs/EVALUATION.md](docs/EVALUATION.md) and [`results/`](results).
 
-## Architecture
+## 🏗 Architecture
+
+### System context
 
 ```mermaid
 flowchart LR
-    subgraph Data
+    subgraph Sources["📡 Public data"]
       N[NESO forecast]
       P[PV_Live outturn]
       W[Open-Meteo weather]
     end
-    subgraph Hosted["Hosted node (Render)"]
+    subgraph Network["⛓️ Bittensor testnet"]
+      CH[[Subnet 806]]
+    end
+    subgraph Host["☁️ Hosted node · Render"]
       MI[Reference miner]
       VA[Validator]
       API[Public API]
-      DB[(Postgres:<br/>ledger and history)]
+      DB[(Postgres)]
     end
-    CH[[Bittensor testnet<br/>subnet 806]]
-    WEB[Website on Vercel]
+    WEB["🖥️ Website · Vercel"]
+    OM[Outside miners]
     W --> MI
     N --> MI
-    MI -- sealed forecast --> CH
-    CH -- sealed entries --> VA
-    VA -- weights --> CH
     N --> VA
     P --> VA
+    MI -- sealed forecast --> CH
+    OM -- sealed forecast --> CH
+    CH -- sealed entries --> VA
+    VA -- weights --> CH
     VA <--> DB
-    VA --> API --> WEB
-    OM[Outside miners] -- sealed forecast --> CH
+    DB --> API --> WEB
 ```
+
+### Inside the validator
+
+```mermaid
+flowchart LR
+    T["take_round<br/>read at close block,<br/>freeze the bar"] --> O["open_entries<br/>decrypt and validate"]
+    O --> ST["settle<br/>attach outturn<br/>6 h later"]
+    ST --> SC["score<br/>allocate()"]
+    SC --> SW["set_weights"]
+    T --> L[(SQLite ledger)]
+    O --> L
+    ST --> L
+    SC --> L
+    L --> F["feed<br/>/solar · /scorecard"]
+```
+
+Every step is **repeatable**: each ledger row has a natural key, so a restart never counts anything twice.
 
 | Component | Job | Code |
 |---|---|---|
@@ -162,40 +276,55 @@ flowchart LR
 | Bar | The corrected public forecast, one code path for replay and live | [`sunbar/bar.py`](sunbar/bar.py) |
 | Scoring | Refit, skill, derived and grouped miners, weights | [`sunbar/scoring.py`](sunbar/scoring.py) |
 | Chain adapter | Timelock, commit, read at a block, set weights | [`sunbar/chain.py`](sunbar/chain.py) |
-| Validator and ledger | Take, open, settle, score; every step repeatable | [`sunbar/validator.py`](sunbar/validator.py), [`sunbar/ledger.py`](sunbar/ledger.py) |
-| Miner | Reference model; falls back to the bar, never silent | [`sunbar/model.py`](sunbar/model.py), [`neurons/miner.py`](neurons/miner.py) |
+| Validator and ledger | Take, open, settle, score | [`sunbar/validator.py`](sunbar/validator.py), [`sunbar/ledger.py`](sunbar/ledger.py) |
+| Miner | LightGBM reference model; falls back to the bar, never silent | [`sunbar/model.py`](sunbar/model.py), [`neurons/miner.py`](neurons/miner.py) |
 | Feed and website | `GET /solar`, `GET /scorecard`, pages | [`sunbar/feed.py`](sunbar/feed.py), [`web/`](web) |
-| Hosted node | Miner, validator and API in one process, state in Postgres | [`deploy/`](deploy) |
+| Hosted node | Miner, validator and API in one process | [`deploy/`](deploy) |
 
-**Stack:** Python, Bittensor SDK, drand timelock, LightGBM, NumPy, pandas, SQLite and Postgres, plain
-HTML/CSS/JavaScript with three.js. Runs on free tiers. More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Deployment, data model and failure handling: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
-### The public API
 ```bash
 curl https://sunbar-sable.vercel.app/solar       # latest opened round
 curl https://sunbar-sable.vercel.app/scorecard   # daily error, bad days included
 ```
-The hosted service sleeps and restarts on a free tier, so a first request can take up to a minute.
 
-## Why Bittensor
+## 🧭 Design decisions
 
-- **Truth arrives every half hour** and scoring is arithmetic, with no judge.
-- **Miners can genuinely differ:** weather sources, satellite imagery, spatial detail, modelling.
-- **The answer cannot be looked up**, because it does not exist when the forecast is sealed.
-- **Emissions buy competition** on a problem where a single in-house model stops improving.
+| Decision | Instead of | Why |
+|---|---|---|
+| Pay against a corrected bar | Pay against raw NESO | Simple corrections cut NESO's error 15% to 29%; they are free, so they earn nothing |
+| Score only the median | Score all three quantiles | A copier could stretch or shift ranges to look different |
+| Timelocked commitments | Query miners directly | The validator cannot leak or peek, and there is no server to attack |
+| Hotkey-signed commitments | Coldkey-paid channel commitments | The miner's coldkey can stay offline |
+| Withhold unearned reward | Always distribute 100% | Paying the best of bad miners buys nothing |
+| One code path for replay and live | A separate backtest | What was tested is what runs |
 
-It is **not** worth running if one public model captures all the available skill. The replay and the live
-scorecard exist to find that out.
+Goals, non-goals and threat model: **[docs/DESIGN.md](docs/DESIGN.md)**.
 
-## Market and go-to-market
+## 📄 Whitepaper
 
-**A hypothesis, with no customers yet.** Great Britain is the test bench: a free incumbent, public outturn and
-open licences. India is the intended business, because solar plants pay **deviation charges** when output
-misses schedule. The steps are to publish the scorecard, ask small buyers what a miss costs them, and offer at
-most two free pilots judged by a target agreed in advance. Details and risks:
-[docs/BUSINESS.md](docs/BUSINESS.md).
+The [**Sunbar whitepaper (PDF)**](https://sunbar-sable.vercel.app/Sunbar-whitepaper.pdf) sets out the problem,
+the mechanism as an algorithm, the evidence, the threat analysis and the market case. Source:
+[`whitepaper/sunbar.typ`](whitepaper/sunbar.typ).
 
-## Run it
+## 💼 Market and go-to-market
+
+**A hypothesis, with no customers yet.** Great Britain is the proving ground: a free incumbent, public
+outturn and open licences. India is the target market, where solar plants pay **deviation charges** when
+output misses schedule, and the inter-state free band narrowed from ±10% to ±5% in April 2026.
+
+```mermaid
+flowchart LR
+    A["1 · Prove<br/>public live scorecard"] --> B["2 · Listen<br/>what does a miss cost?"]
+    B --> C["3 · Pilot<br/>two free 30-day pilots<br/>target ≥5% lower error"]
+    C --> D["4 · Sell<br/>subscriptions with an<br/>Indian data partner"]
+```
+
+Details and risks: [docs/BUSINESS.md](docs/BUSINESS.md). **Why Bittensor:** truth arrives every half hour,
+scoring is arithmetic with no judge, miners can differ in data and models, and the answer cannot be looked
+up because it does not exist when the forecast is sealed.
+
+## 🚀 Run it
 
 Linux or WSL2, Python 3.12 or newer.
 
@@ -216,37 +345,45 @@ python -m unittest discover -s tests -t .        # 73 tests, no data or chain ne
 **Miners are welcome**, especially with their own model or data. Running the reference model unchanged tests
 the setup but earns nothing, by design. Testnet only: no token and no payment.
 
-## Status and limitations
+## 🚦 Status and limitations
 
 As of 28 December 2026.
 
 | Item | State |
 |---|---|
-| Protocol, scoring, validator, miner, feed, website | Built, 73 tests |
-| Sealed commit and reveal | Working on testnet subnet 806 |
-| Hosted miner and validator | Running on a free tier |
-| Live scores and weights on testnet | **Not yet**; payment needs 5 scored days |
-| Outside miners | **None yet** |
-| Independent second validator | **None yet** |
-| Customers, mainnet | **None; no mainnet launch is planned or funded** |
+| Protocol, scoring, validator, miner, feed, website | ✅ Built, 73 tests |
+| Sealed commit and reveal on testnet subnet 806 | ✅ Working |
+| Hosted miner and validator | ✅ Running on a free tier |
+| Public live scorecard | ✅ First day scored |
+| Weights to miners | ⏳ Needs 5 scored days |
+| Outside miners, second validator | ⏳ Not yet |
+| Customers, mainnet | ⏳ None; no mainnet launch is planned or funded |
 
-**Limitations**
-- The owner writes the code and the bar and runs the only validator.
-- Truth is a modelled estimate that is revised after publication.
-- A blended copy can still earn a little.
-- The free hosting tier is a single point of failure.
-- The free weather data is for non-commercial use; a paid service would need a licence.
+**Limitations:** the owner writes the code and the bar and runs the only validator; truth is a modelled
+estimate that is later revised; a blended copy can still earn a little; the free hosting tier is a single
+point of failure; the free weather data is for non-commercial use.
 
-## Roadmap
+## 🗺 Roadmap
 
-| When | Goal |
+```mermaid
+timeline
+    title From testnet to users
+    Dec 2026 : Mechanism, replay, testnet 806 : Hosted node, website, demo
+    Jan 2027 : Public live scores : Outside miners : Hackathon submission
+    Next : Independent validator : Satellite inputs
+    Later : Free pilots : India data partner : Mainnet decision
+```
+
+## 📚 Documentation
+
+| | |
 |---|---|
-| To 10 January 2027 | Live rounds, outside miners, demo video |
-| 11 January 2027 | First submission |
-| To 18 January 2027 | A week or more of public live scores; final submission |
-| After | Independent validator, satellite inputs, free pilots, India data partner |
+| [**Docs home**](docs/README.md) | Reading paths for judges, miners and developers |
+| [Design](docs/DESIGN.md) · [Mathematics](docs/MATHEMATICS.md) · [Architecture](docs/ARCHITECTURE.md) | How it works and why |
+| [Protocol](docs/PROTOCOL.md) · [Incentives](docs/INCENTIVE_MECHANISM.md) · [Security](docs/SECURITY.md) | The rules |
+| [Evaluation](docs/EVALUATION.md) · [Audit](docs/AUDIT.md) · [Chain notes](docs/CHAIN_NOTES.md) | The evidence |
+| [Mining](docs/MINING.md) · [Setup](docs/SETUP.md) · [Operations](docs/OPERATIONS.md) | Run it |
 
-## Repository layout
 ```
 sunbar/       protocol, scoring, bar, chain, miner, validator, feed
 neurons/      miner, validator and attacker programs
@@ -259,13 +396,6 @@ results/      raw output of every run, failures included
 docs/         documentation
 whitepaper/   paper and its source
 ```
-
-## More documents
-[PROTOCOL](docs/PROTOCOL.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) ·
-[INCENTIVE_MECHANISM](docs/INCENTIVE_MECHANISM.md) · [SECURITY](docs/SECURITY.md) ·
-[EVALUATION](docs/EVALUATION.md) · [AUDIT](docs/AUDIT.md) · [CHAIN_NOTES](docs/CHAIN_NOTES.md) ·
-[BUSINESS](docs/BUSINESS.md) · [PITCH](docs/PITCH.md) · [ROADMAP](docs/ROADMAP.md) ·
-[DEMO](docs/DEMO.md) · [DISCLOSURE](docs/DISCLOSURE.md)
 
 ## Disclosure and credits
 
