@@ -72,7 +72,7 @@
   #set par(first-line-indent: 0em)
   #set text(size: 9.5pt)
   #align(center, strong[Abstract])
-  A forecast market should pay for information, not for participation. We describe Sunbar, a design for a Bittensor subnet in which independent miners issue probabilistic forecasts of Great Britain's national solar generation one to six hours ahead. Forecasts are sealed with timelock encryption, scored by pinball loss against published outturn, and measured against a baseline that already contains the system operator's free forecast and two inexpensive corrections to it. A miner is rewarded only for the reduction in loss it contributes beyond that baseline and beyond the forecasts already accepted; near-identical submissions share a single place, and unearned reward is withheld. We specify the protocol, state what the mechanism provably prevents and what it does not, and test its central premise on two years of real data. Over 2025, the operator's forecast had a mean absolute error of 702 MW one hour ahead; the corrected baseline reduces this to 502 MW. A small reference model, chosen on 2024 data alone, improved on that baseline by a further 1.4% to 2.7% in pinball loss, with a positive lower confidence bound at all four horizons. This is below the 3% we had set as the bar for proceeding, and we report it as such. The network protocol has not yet been run.
+  A forecast market should pay for information, not for participation. We describe Sunbar, a design for a Bittensor subnet in which independent miners issue probabilistic forecasts of Great Britain's national solar generation one to six hours ahead. Forecasts are sealed with timelock encryption, scored by pinball loss against published outturn, and measured against a baseline that already contains the system operator's free forecast and two inexpensive corrections to it. A miner is rewarded only for the reduction in loss it contributes beyond that baseline and beyond the forecasts already accepted; near-identical submissions share a single place, and unearned reward is withheld. We specify the protocol, state what the mechanism provably prevents and what it does not, and test its central premise on two years of real data. Over 2025, the operator's forecast had a mean absolute error of 702 MW one hour ahead; the corrected baseline reduces this to 502 MW. A small reference model, chosen on 2024 data alone, improved on that baseline by a further 1.4% to 2.7% in pinball loss, with a positive lower confidence bound at all four horizons. This is below the 3% we had set as the bar for proceeding, and we report it as such. The network protocol has been run on a local development chain, not yet on testnet.
 ]
 
 = Introduction
@@ -215,6 +215,8 @@ A quantile forecast $q$ of outcome $y$ is scored by the pinball loss, which is m
 
 $ rho_tau (y, q) = max(tau (y - q), (tau - 1)(y - q)) , quad L_i (m) = 1 / 3 sum_(tau in T) rho_tau (y_i, q_(m,i) (tau)) . $
 
+Only the median of a submission is scored. Let $b_i = B_i (0.9) - B_i (0.1)$. The validator forms each quantile as $q_(m,i) (tau) = q_(m,i) (0.5) + b_i Q_tau (epsilon_m)$, where $epsilon_m$ holds $(y - q_(m) (0.5)) slash b$ on earlier days, and applies the same step to the bar. Stretching or narrowing a copied interval therefore changes nothing, and resubmitting the bar gains nothing.
+
 Recent days count for more, with weight $w_d = 2^(-(D - d) slash 4)$ for day $d$ when $D$ is the latest scored day. The skill of $m$ over the bar $B$ is
 
 $ S_m = (sum_d w_d sum_(i in d) [L_i (B) - L_i (m)]) / (sum_d w_d sum_(i in d) L_i (B)) . $ <eq-skill>
@@ -239,11 +241,11 @@ Representatives are then considered in order of their skill on days before $D$. 
   4: #h(0.6em) *for* $m in P$, ordered by skill on days before $D$ *do* \
   5: #h(2.2em) *if* $underline(M)_m > 0.003$ *then* $A <- A union {m}$; #h(0.5em) $s_m <- underline(M)_m$ \
   6: #h(0.6em) *end for* \
-  7: #h(0.6em) $W_m <- s_m slash max(sum_(k in A) s_k, 0.05)$ for $m in A$ \
+  7: #h(0.6em) $W_m <- s_m slash max(sum_(k in A) s_k, 0.013)$ for $m in A$ \
   8: #h(0.6em) owner weight $<- 1 - sum_(m in A) W_m$ #h(1em) (withheld from miners)
 ]
 
-The floor of 0.05 prevents a single negligible gain from absorbing the whole miner share. For instance, two accepted scores of 0.030 and 0.008 yield weights of 0.60 and 0.16, and the remaining 0.24 is withheld. The owner's own hotkeys are excluded from grouping, from $A$ and from payment, and appear only as labelled references. All constants are provisional. The eligibility threshold was lowered from an initial 0.02 after the replay of @sec-evidence, where that value would have excluded the reference model at every horizon. The payout floor of 0.05 and the marginal threshold are likely to need the same treatment.
+The floor of 0.013 prevents a single negligible gain from absorbing the whole miner share. For instance, two accepted scores of 0.008 and 0.002 yield weights of 0.62 and 0.15, and the remaining 0.23 is withheld. The floor was set on July to December 2024 as the 25th percentile of the accepted scores' sum over evaluations that accepted someone. The owner's own hotkeys are excluded from grouping, from $A$ and from payment. All constants are provisional.
 
 #figure(
   canvas(46pt, {
@@ -262,8 +264,8 @@ The floor of 0.05 prevents a single negligible gain from absorbing the whole min
 Two properties follow directly from the construction.
 
 #proposition([echoing the bar],
-  [A miner that submits the bar's quantiles is never paid.],
-  [Then $L_i (m) = L_i (B)$ for every item, so $S_m = 0$ in every resample. Hence $underline(S)_m = 0 < 0.005$ and the miner is not eligible.])
+  [A miner that submits the bar's median is never paid.],
+  [The validator builds both intervals from the same median and the same errors, so $L_i (m) = L_i (B)$ for every item, so $S_m = 0$ in every resample. Hence $underline(S)_m = 0 < 0.005$ and the miner is not eligible.])
 
 #proposition([exact duplicates],
   [Among eligible miners that submit identical forecasts, at most one is paid.],
@@ -283,13 +285,14 @@ The second statement covers exact copies only. An adversary adds noise, and then
   caption: [Toy simulation, synthetic data: shares of the miner reward in per cent. The last four columns apply grouping. Noise is in units of the original model's error.],
 ) <tab-sim>
 
-@tab-attack summarises the remaining attacks. None of these defences has yet been exercised on a network.
+@tab-attack summarises the remaining attacks. A replay of the reward rule on real 2025 data, with every miner run by us, paid an echo, an exact copy and a widened copy nothing, and 20 noisy copies 0.6%. *A copy of a model shifted by 100 MW was paid 16.7%, and this remains open.* The network attacks have been exercised against the validator code on a simulated chain only.
 
 #figure(
   booktabs((1.1fr, 1.3fr, 1.1fr), ([Attack], [Defence], [Residual weakness]),
     [Copying another ciphertext], [Author and round sealed inside], [None identified],
     [Committing after the close], [Entries read at $C$ with expected reveal round], [Depends on the validator seeing block $C$],
-    [Widening the interval], [Bar spread scales with forecast level], [Better calibration is still paid],
+    [Widening the interval], [Only the median is scored], [None identified],
+    [Shifting a copied median], [Errors are calibrated by the validator], [*Open:* paid 16.7% in replay],
     [Skipping hard periods], [80% daily coverage], [Selective abstention remains possible],
     [Copying earlier revealed forecasts], [Only added accuracy is paid], [A follower that adds value is paid],
     [Choosing a random seed], [Seed bound to a named block], [None identified],
