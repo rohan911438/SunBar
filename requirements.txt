@@ -1,3 +1,6 @@
-numpy
-pandas
-lightgbm
+# Versions the tests and the live runs were done with (Python 3.12+).
+numpy==2.5.5
+pandas==3.1.2
+lightgbm==4.7.0
+# Needed by the miner and validator, not by the tests or replays.
+bittensor==11.3.17
