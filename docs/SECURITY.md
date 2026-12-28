@@ -1,4 +1,18 @@
+<sub>[📚 Docs home](README.md) · [Design](DESIGN.md) · [Maths](MATHEMATICS.md) · [Incentives](INCENTIVE_MECHANISM.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Evaluation](EVALUATION.md) · [Mining](MINING.md) · [🎬 Demo](https://youtu.be/OwT3zTIXj_E)</sub>
+
 # Security and anti-cheat
+
+## Layers of defence
+
+```mermaid
+flowchart LR
+    A["Attacker"] --> L1["Timelock<br/>cannot read others"]
+    L1 --> L2["Hotkey + round inside<br/>cannot replay"]
+    L2 --> L3["Close block<br/>cannot be late"]
+    L3 --> L4["Median refit<br/>cannot shift or stretch"]
+    L4 --> L5["Derived + grouping<br/>cannot clone"]
+    L5 --> L6["Marginal gain<br/>must add something"]
+```
 
 ## Attacks
 Share of the miner reward on real 2025 data ([EVALUATION.md](EVALUATION.md)); pipeline results from
