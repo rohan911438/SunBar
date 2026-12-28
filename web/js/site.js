@@ -134,7 +134,8 @@ async function feed() {
     const d = await r.json();
     const h = d.horizons?.[0];
     if (!h) { set("state", "waiting for a daylight round"); return; }
-    set("state", `round ${d.round}`);
+    const old = d.published_at && Date.now() - Date.parse(d.published_at) > 3600 * 1000;
+    set("state", old ? `round ${d.round}, not live` : `round ${d.round}`);
     set("when", `GB solar, ${h.period_start.slice(11, 16)} UTC`);
     set("mw", `${h.q50_mw.toLocaleString("en-GB")} MW (${h.q10_mw.toLocaleString("en-GB")}–${h.q90_mw.toLocaleString("en-GB")})`);
     set("source", h.source === "miners" ? `${h.miners_used} miner(s)` : "the bar (no miner qualifies)");

@@ -53,6 +53,7 @@ function firstScore(horizons) {
 }
 
 let next = "";
+const stale = (d) => d.published_at && Date.now() - Date.parse(d.published_at) > 3600 * 1000;
 async function latest() {
   try {
     const d = await get("solar");
@@ -66,7 +67,8 @@ async function latest() {
     next = firstScore(d.horizons);
     const miners = d.horizons.some((h) => h.source === "miners");
     $("#round-note").textContent = `Round ${d.round}, ${d.miners_seen} miner${d.miners_seen === 1 ? "" : "s"} answered. ` +
-      (miners ? "Served from accepted miners." : "No miner has qualified yet, so this is the bar (the corrected public forecast).");
+      (miners ? "Served from accepted miners." : "No miner has qualified yet, so this is the bar (the corrected public forecast).") +
+      (stale(d) ? ` Not live: last published ${utc(d.published_at)} UTC.` : "");
     for (const h of d.horizons) {
       row("#latest", [h.hours_ahead, utc(h.period_start), mw(h.q10_mw), mw(h.q50_mw), mw(h.q90_mw), mw(h.neso_mw),
         mw(h.bar_mw), h.outturn_mw === null ? "not yet" : mw(h.outturn_mw), h.source]);

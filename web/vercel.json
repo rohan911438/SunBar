@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    { "source": "/solar", "destination": "https://sunbar-api-21gx.onrender.com/solar" },
+    { "source": "/scorecard", "destination": "https://sunbar-api-21gx.onrender.com/scorecard" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
+    }
+  ]
+}
