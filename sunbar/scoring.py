@@ -100,11 +100,13 @@ def allocate(y, bar, day, forecasts, registered, seed=0, cfg=Config(), owner=())
     owner: the subnet owner's own hotkeys, never grouped, combined or paid
     """
     win = _Window(day, cfg, seed)
-    base = pinball(y, bar)
     width = float(np.mean(bar[:, 2] - bar[:, 0]))
     before = (win.days < win.days[-1]).astype(float)
     if cfg.rebuild_range:
+        # The bar gets exactly the same calibration as every miner, so echoing it gains nothing.
         forecasts = {m: rebuild_range(y, bar, day, q, cfg.min_range_items) for m, q in forecasts.items()}
+        bar = rebuild_range(y, bar, day, bar, cfg.min_range_items)
+    base = pinball(y, bar)
 
     skill_lo, prior, eligible = {}, {}, []
     for m in sorted(forecasts, key=lambda k: registered[k]):
