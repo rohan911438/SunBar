@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sunbar · pay only for new light</title>
+  <meta name="description" content="A Bittensor subnet design that pays only for solar forecasts that add information.">
+  <meta name="theme-color" content="#070a12">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script type="importmap">{"imports": {"three": "./vendor/three.module.min.js"}}</script>
+  <script type="module" src="js/scene.js"></script>
+  <script type="module" src="js/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="brand" href="./"><span class="sun-dot" aria-hidden="true"></span>Sunbar</a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" aria-label="Main">
+      <a href="#round">The round</a>
+      <a href="#results">Results</a>
+      <a href="#attacks">Attacks</a>
+      <a href="#run">Run a miner</a>
+      <a class="pill" href="scorecard.html">Scorecard</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" data-scene="0">
+      <p class="eyebrow">A Bittensor subnet design · testnet in progress</p>
+      <h1><span class="line">Pay only for</span> <span class="line"><em>new</em> light.</span></h1>
+      <p class="lede">Miners forecast Great Britain's solar output 1 to 6 hours ahead and seal it before the answer exists. Copying, echoing the public forecast or stretching someone else's range earns nothing.</p>
+      <div class="actions">
+        <a class="btn primary" href="#round">Watch a round</a>
+        <a class="btn" href="scorecard.html">Open the scorecard</a>
+      </div>
+      <dl class="ticker" id="ticker" aria-live="polite">
+        <div><dt>Feed</dt><dd data-t="state">checking…</dd></div>
+        <div><dt>Next hour, GB solar</dt><dd data-t="mw">–</dd></div>
+        <div><dt>Source</dt><dd data-t="source">–</dd></div>
+      </dl>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div>sealed · revealed · scored · paid · sealed · revealed · scored · paid ·&nbsp;</div>
+      <div>sealed · revealed · scored · paid · sealed · revealed · scored · paid ·&nbsp;</div>
+    </div>
+
+    <section id="round" class="round">
+      <h2>One round, every half hour</h2>
+      <ol class="steps">
+        <li data-scene="1"><span class="num">01</span><h3>Seal</h3><p>Each miner commits 63 bytes, timelocked to a future drand round. Nobody, the validator included, can read it yet.</p><p class="when">before H − 15 min</p></li>
+        <li data-scene="2"><span class="num">02</span><h3>Reveal</h3><p>The timelock opens by itself. A copied ciphertext fails, because the sender's key is sealed inside the message.</p><p class="when">H − 10 min</p></li>
+        <li data-scene="3"><span class="num">03</span><h3>Score</h3><p>When the outturn arrives, each median is compared with the <strong>bar</strong>: the free public forecast, already corrected.</p><p class="when">6 hours after the period</p></li>
+        <li data-scene="4"><span class="num">04</span><h3>Pay</h3><p>Look-alikes share one place. A miner is paid only if adding it makes the combined forecast better.</p><p class="when">weights on chain</p></li>
+      </ol>
+    </section>
+
+    <section id="results" class="panel" data-scene="5">
+      <p class="eyebrow">Historical replay · train 2024, test 2025</p>
+      <h2>What we measured</h2>
+      <p class="lede">Mean absolute error in megawatts, 1 hour ahead. Lower is better.</p>
+      <div class="bars" id="bars"></div>
+      <p class="note" id="mark">Loading results…</p>
+    </section>
+
+    <section id="attacks" class="panel" data-scene="4">
+      <p class="eyebrow">Real 2025 data · every miner run by us</p>
+      <h2>Try to cheat it</h2>
+      <p class="lede">Share of the miner reward each trick took.</p>
+      <ul class="cards" id="cards"></ul>
+      <p class="note">Sybil resistance is partial: a copy that changes the median by enough counts as a separate miner. <a href="https://github.com/rohan911438/SunBar/blob/main/docs/SECURITY.md">All known holes</a>.</p>
+    </section>
+
+    <section class="panel status" data-scene="2">
+      <h2>Honest status</h2>
+      <table>
+        <tbody>
+          <tr><th scope="row">Message format, scoring, payout</th><td class="ok">Built and tested</td></tr>
+          <tr><th scope="row">Sealed commit and reveal</th><td class="ok">Proven on a local chain (runtime spec 603)</td></tr>
+          <tr><th scope="row">Miner, validator, collector, feed</th><td class="ok">Built, running on the local chain</td></tr>
+          <tr><th scope="row">Testnet NetUID</th><td class="no">Not registered yet</td></tr>
+          <tr><th scope="row">Outside miners or customers</th><td class="no">None yet</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="run" class="cta" data-scene="0">
+      <h2>Bring a better forecast.</h2>
+      <p class="lede">The reference miner runs on a laptop with free data. Beat it and the difference is yours.</p>
+      <div class="code">
+        <pre><code id="cmd">git clone https://github.com/rohan911438/SunBar &amp;&amp; cd SunBar
+pip install -r requirements.txt
+bash scripts/download_data.sh
+python neurons/miner.py --netuid &lt;NETUID&gt; --wallet &lt;NAME&gt;</code></pre>
+        <button class="btn" id="copy" type="button">Copy</button>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/rohan911438/SunBar/blob/main/docs/MINING.md">Mining guide</a>
+        <a class="btn" href="https://github.com/rohan911438/SunBar/blob/main/whitepaper/Sunbar-whitepaper.pdf">Whitepaper</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="cols">
+      <div><h2>Read</h2><a href="https://github.com/rohan911438/SunBar/blob/main/docs/PROTOCOL.md">Protocol</a><a href="https://github.com/rohan911438/SunBar/blob/main/docs/INCENTIVE_MECHANISM.md">Incentives</a><a href="https://github.com/rohan911438/SunBar/blob/main/docs/EVALUATION.md">Evaluation</a></div>
+      <div><h2>Use</h2><a href="scorecard.html">Scorecard</a><a href="solar">GET /solar</a><a href="https://github.com/rohan911438/SunBar">Source code</a></div>
+      <div><h2>Data</h2><p>Supported by National Energy SO Open Data.</p><p>PV_Live data from Sheffield Solar (CC BY 4.0).</p><p>Weather data by Open-Meteo.com (CC BY 4.0).</p></div>
+    </div>
+    <p class="wordmark" aria-hidden="true">SUNBAR</p>
+    <p class="small">Built for the Bittensor Global Hackathon 2026. Testnet only. No token is offered.</p>
+  </footer>
+</body>
+</html>
