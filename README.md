@@ -20,7 +20,7 @@ Miners forecast Great Britain's solar output 1 to 6 hours ahead, with a range, a
 - A small model using five weather models adds **6.9% to 8.0%** beyond that, above our 3% pass mark (2025 had
   been looked at before; see [EVALUATION.md](docs/EVALUATION.md)).
 - In a payout run on real data, echoes, exact copies and widened ranges earned **nothing**.
-- A copy shifted by 100 MW is **still paid 30%**. See [SECURITY.md](docs/SECURITY.md).
+- A copy blended with the public forecast, or shifted at midday only, is **still paid about 12%**. See [SECURITY.md](docs/SECURITY.md).
 
 ## Quick start (Linux or WSL)
 ```bash
