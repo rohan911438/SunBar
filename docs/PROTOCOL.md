@@ -27,13 +27,14 @@ National GB solar output in MW, **1, 2, 4 and 6 hours ahead**, as quantiles q10,
 
 The whole message is rejected for a wrong length, version, netuid, hotkey or round, or a value above installed capacity. Crossed quantiles are sorted.
 
-## Validator rules (specified, not yet built)
+## Validator rules
+Built in `sunbar/validator.py`.
 - Read commitments at the close block and decrypt them itself.
-- Accept only entries written at or before that block, targeting the round's reveal.
-- A missed close voids the round for everyone.
-- Use only NESO files fetched before the close.
-- Void an item if outturn is missing after 24 h, NESO is below 200 MW, or the actual is impossible.
-
+- Accept only entries written at or before that block, targeting the round's reveal round.
+- A close missed by more than 45 minutes voids the round for everyone.
+- Use only NESO files issued at or before `H - 45 min` and outturn for periods ending by `H - 60 min`.
+- Void an item if outturn is missing after 24 h or is impossible. NESO below 200 MW is night: no item.
+- An outturn is written once, 6 hours or more after the period. Later revisions are not applied.
 ## Sealing on chain (measured)
 Spike run on a **local** chain, runtime spec 603 (the same as testnet on 28 Dec). Raw results:
 [`chain_spike_local.json`](../results/chain_spike_local.json), [`chain_limits_local.json`](../results/chain_limits_local.json).
