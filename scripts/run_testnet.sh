@@ -20,6 +20,10 @@ keep collector ~/paper-venv/bin/python -m sunbar.collector --root data/live --ev
 keep miner-test ~/bt-venv/bin/python neurons/miner.py --network test --netuid 806 --wallet mywallet --hotkey miner1 &
 keep validator-test ~/bt-venv/bin/python neurons/validator.py --network test --netuid 806 --wallet sunbar &
 keep feed ~/paper-venv/bin/python -m sunbar.feed --ledger data/ledger-test-806.db --port 8787 &
+if [ -f data/publish.env ]; then  # hosted copy of the public results
+  set -a; . data/publish.env; set +a
+  keep publish ~/paper-venv/bin/python -m sunbar.publish --ledger data/ledger-test-806.db &
+fi
 
 echo "Running. Website: http://127.0.0.1:8787   Logs: data/*.log   Stop: Ctrl+C"
 wait
