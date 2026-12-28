@@ -50,6 +50,15 @@ class Runtime(unittest.TestCase):
         entry = self.world.chain.entries_at(self.world.chain.current_block())["m"]
         self.assertEqual(entry.reveal_round, r.reveal_round)
 
+    def test_model_output_that_is_not_a_number_falls_back(self):
+        class Nan:
+            def predict(self, targets, _w):
+                return {int(lead): (float("nan"),) * 3 for lead in targets.lead}
+        _, loop = self.miner()
+        loop.predictor = Nan()
+        self.world.clock.t = rounds.Round(START + 10 * 3600).close - 120
+        self.assertEqual(loop.tick(self.world.clock.t), "bar")
+
     def test_validator_loop_takes_and_opens_the_miners_round(self):
         _, miner = self.miner()
         ledger = Ledger(f"{self.tmp.name}/l.db")

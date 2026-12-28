@@ -1,5 +1,6 @@
 """The live loops of a miner and a validator. One `tick(now)` each, so they can be tested."""
 import json
+import math
 import time
 from datetime import datetime, timezone
 
@@ -45,7 +46,10 @@ class MinerLoop(Collecting):
     def forecast(self, targets):
         """The model's quantiles, or the bar if anything it needs is missing. Never silent."""
         try:
-            return self.predictor.predict(targets, self.weather()), "model"
+            out = self.predictor.predict(targets, self.weather())
+            if not all(math.isfinite(v) for q in out.values() for v in q):
+                raise ValueError("model returned a value that is not a number")
+            return out, "model"
         except Exception as e:                       # noqa: BLE001  fall back, never stay silent
             log(event="fallback", reason=f"{type(e).__name__}: {e}")
             return model.bar_as_forecast(targets), "bar"
