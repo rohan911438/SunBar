@@ -59,7 +59,7 @@ def served(db, boundary, lead, bar, at=None):
         rows = db.execute(f"SELECT hotkey, q10, q50, q90 FROM forecasts WHERE boundary=? AND lead=?"
                           f" AND hotkey IN ({marks})", (boundary, lead, *miners)).fetchall()
     if not rows:
-        return (*bar, 0)
+        return (*(max(0.0, float(v)) for v in bar), 0)  # output cannot be negative
     out = []
     for r in rows:
         fitted = miners[r["hotkey"]]

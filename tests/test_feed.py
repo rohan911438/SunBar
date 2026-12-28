@@ -90,6 +90,16 @@ class Feed(unittest.TestCase):
                 urllib.request.urlopen(request, timeout=10)
 
 
+class NeverNegative(unittest.TestCase):
+    def test_a_low_quantile_below_zero_is_served_as_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(f"{tmp}/l.db")
+            ledger.close()
+            db = feed.connect(f"{tmp}/l.db")
+            self.assertEqual(feed.served(db, 1800 * 1000, 1, (-109.0, 579.0, 908.0))[:3], (0.0, 579.0, 908.0))
+            db.close()
+
+
 class Corrected(unittest.TestCase):
     """What is served must be what was scored, not the raw numbers a miner sent."""
 
