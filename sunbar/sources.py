@@ -9,7 +9,7 @@ PVLIVE = "https://api.pvlive.uk/pvlive/api/v4/gsp/0"
 NESO_PACKAGE = ("https://api.neso.energy/api/3/action/datapackage_show"
                 "?id=91c0c70e-0ef5-4116-b6fa-7ad084b5e0e8")
 NESO_RESOURCE = "embedded_solar_and_wind_forecast"
-AGENT = {"User-Agent": "sunbar/0.1 (+https://github.com/rohan911438/Bittensor)"}
+AGENT = {"User-Agent": "sunbar/0.1 (+https://github.com/rohan911438/SunBar)"}
 
 
 def get(url, tries=4, wait=5.0, timeout=30, opener=urllib.request.urlopen, sleep=time.sleep):
