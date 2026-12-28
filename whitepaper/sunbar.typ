@@ -215,7 +215,7 @@ A quantile forecast $q$ of outcome $y$ is scored by the pinball loss, which is m
 
 $ rho_tau (y, q) = max(tau (y - q), (tau - 1)(y - q)) , quad L_i (m) = 1 / 3 sum_(tau in T) rho_tau (y_i, q_(m,i) (tau)) . $
 
-Only the median of a submission is scored. Let $b_i = B_i (0.9) - B_i (0.1)$. The validator forms each quantile as $q_(m,i) (tau) = q_(m,i) (0.5) + b_i Q_tau (epsilon_m)$, where $epsilon_m$ holds $(y - q_(m) (0.5)) slash b$ on earlier days, and applies the same step to the bar. Stretching or narrowing a copied interval therefore changes nothing, and resubmitting the bar gains nothing.
+Only the median of a submission is used. Let $b_i = B_i (0.9) - B_i (0.1)$ and $mu_(m,i) = q_(m,i) (0.5)$. The validator forms each quantile as $hat(q)_(m,i) (tau) = a_m + c_m mu_(m,i) + b_i Q_tau (epsilon_m)$, where $a_m$ and $c_m$ are fitted by least squares of past outturns on past medians, errors weighted by $1 slash b$, and $epsilon_m$ holds the remaining errors divided by $b$. Only earlier days enter. The same step is applied to the bar. Adding a constant to a copied median, rescaling it or stretching its interval therefore changes nothing, up to clipping at zero, and resubmitting the bar gains nothing. The consumer feed applies the same correction, so what is served is what was scored.
 
 Recent days count for more, with weight $w_d = 2^(-(D - d) slash 4)$ for day $d$ when $D$ is the latest scored day. The skill of $m$ over the bar $B$ is
 
@@ -227,7 +227,7 @@ Errors within a day move together, so uncertainty is estimated by resampling who
 
 A miner is _eligible_ if $underline(S)_m > 0.005$ over at least five scored days with at least 80% coverage on each. Eligible miners are visited from oldest registration to newest. Each joins the first group whose founding member it resembles, meaning a mean absolute difference in quantiles below 0.08 of the bar's mean interval width, and otherwise founds a group. A group is represented by its oldest member whose skill bound is within 0.01 of the group's best.
 
-Representatives are then considered in order of their skill on days before $D$. Let $A$ be the accepted set, $F(emptyset) = B$, and $F(A)$ the average of the members' forecasts, quantile by quantile. The marginal gain $M_m$ is @eq-skill with $L_i (F(A)) - L_i (F(A union {m}))$ in the numerator. Representative $m$ is accepted only if the resampled lower bound of $M_m$ exceeds 0.003.
+Representatives are then considered in order of their skill on days before $D$. Let $A$ be the accepted set, $F(emptyset) = B$, and $F(A)$ the average of the members' forecasts, quantile by quantile. The marginal gain $M_m$ is @eq-skill with $L_i (F(A)) - L_i (F(A union {m}))$ in the numerator. Representative $m$ is accepted only if the resampled lower bound of $M_m$ exceeds 0.006.
 
 #block(above: 1.2em, below: 1.2em, width: 100%, stroke: (top: 0.8pt, bottom: 0.8pt), inset: (y: 7pt))[
   #set par(first-line-indent: 0em, justify: false)
@@ -239,13 +239,13 @@ Representatives are then considered in order of their skill on days before $D$. 
   2: #h(0.6em) group $E$ by forecast similarity; $P <-$ one representative per group \
   3: #h(0.6em) $A <- emptyset$ \
   4: #h(0.6em) *for* $m in P$, ordered by skill on days before $D$ *do* \
-  5: #h(2.2em) *if* $underline(M)_m > 0.003$ *then* $A <- A union {m}$; #h(0.5em) $s_m <- underline(M)_m$ \
+  5: #h(2.2em) *if* $underline(M)_m > 0.006$ *then* $A <- A union {m}$; #h(0.5em) $s_m <- underline(M)_m$ \
   6: #h(0.6em) *end for* \
-  7: #h(0.6em) $W_m <- s_m slash max(sum_(k in A) s_k, 0.0145)$ for $m in A$ \
+  7: #h(0.6em) $W_m <- s_m slash max(sum_(k in A) s_k, 0.0124)$ for $m in A$ \
   8: #h(0.6em) owner weight $<- 1 - sum_(m in A) W_m$ #h(1em) (withheld from miners)
 ]
 
-The floor of 0.0145 prevents a single negligible gain from absorbing the whole miner share. For instance, two accepted scores of 0.008 and 0.002 yield weights of 0.55 and 0.14, and the remaining 0.31 is withheld. The floor was set on July to December 2024 as the 25th percentile of the accepted scores' sum over evaluations that accepted someone. The owner's own hotkeys are excluded from grouping, from $A$ and from payment. All constants are provisional.
+The floor of 0.0124 prevents a single negligible gain from absorbing the whole miner share. For instance, a single accepted score of 0.008 yields a weight of 0.65, and the remaining 0.35 is withheld. The floor was set on July to December 2024 as the 25th percentile of the accepted scores' sum over evaluations that accepted someone. The owner's own hotkeys are excluded from grouping, from $A$ and from payment. All constants are provisional.
 
 #figure(
   canvas(46pt, {
@@ -265,7 +265,7 @@ Two properties follow directly from the construction.
 
 #proposition([echoing the bar],
   [A miner that submits the bar's median is never paid.],
-  [The validator builds both intervals from the same median and the same errors, so $L_i (m) = L_i (B)$ for every item, so $S_m = 0$ in every resample. Hence $underline(S)_m = 0 < 0.005$ and the miner is not eligible.])
+  [The validator applies the same fit and the same errors to the same median, so $L_i (m) = L_i (B)$ for every item, so $S_m = 0$ in every resample. Hence $underline(S)_m = 0 < 0.005$ and the miner is not eligible.])
 
 #proposition([exact duplicates],
   [Among eligible miners that submit identical forecasts, at most one is paid.],
@@ -285,14 +285,16 @@ The second statement covers exact copies only. An adversary adds noise, and then
   caption: [Toy simulation, synthetic data: shares of the miner reward in per cent. The last four columns apply grouping. Noise is in units of the original model's error.],
 ) <tab-sim>
 
-@tab-attack summarises the remaining attacks. A replay of the reward rule on real 2025 data, with every miner run by us, paid an echo, an exact copy and a widened copy nothing, and 20 noisy copies nothing. *A copy of a model shifted by 100 MW was paid 30.1%, and this remains open: the better the copied model, the more the copy earned.* The network attacks have been exercised against the validator code on a simulated chain only.
+@tab-attack summarises the remaining attacks. A replay of the reward rule on real 2025 data, with every miner run by us, paid an echo, an exact copy, a widened copy, a rescaled copy, copies shifted by 100 MW and 20 noisy copies nothing. *Two tricks remain open: a copy blended 70:30 with the bar was paid 12.1%, and a copy shifted by 150 MW between 10:00 and 14:00 UTC only was paid 11.6%.* The list of tricks grew while the rule was being changed, and 2025 was examined repeatedly, so these are not out-of-sample figures. The network attacks have been exercised against the validator code on a simulated chain only.
 
 #figure(
   booktabs((1.1fr, 1.3fr, 1.1fr), ([Attack], [Defence], [Residual weakness]),
     [Copying another ciphertext], [Author and round sealed inside], [None identified],
     [Committing after the close], [Entries read at $C$ with expected reveal round], [Depends on the validator seeing block $C$],
     [Widening the interval], [Only the median is scored], [None identified],
-    [Shifting a copied median], [Errors are calibrated by the validator], [*Open:* paid 30.1% in replay],
+    [Shifting or rescaling a copied median], [Median refitted by the validator], [None identified for constant changes],
+    [Blending a copy with the bar], [Grouping only], [*Open:* paid 12.1% in replay],
+    [Shifting at some hours only], [Grouping only], [*Open:* paid 11.6% in replay],
     [Skipping hard periods], [80% daily coverage], [Selective abstention remains possible],
     [Copying earlier revealed forecasts], [Only added accuracy is paid], [A follower that adds value is paid],
     [Choosing a random seed], [Seed bound to a named block], [None identified],
