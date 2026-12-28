@@ -22,6 +22,8 @@ class Config:
     representative_tolerance: float = 0.01
     marginal_floor: float = 0.003
     payout_floor: float = 0.05
+    rebuild_range: bool = True     # pay for the median only; the validator builds every range
+    min_range_items: int = 50
 
 
 def pinball(y, q):
@@ -54,6 +56,27 @@ class _Window:
         return float(point), float(np.percentile(boot, self.pct))
 
 
+def rebuild_range(y, bar, day, q, min_items=50):
+    """Replace a miner's quantiles with ones built from its median's own past errors.
+
+    Only q50 is taken from the miner, so widening, narrowing or shifting someone
+    else's range changes nothing. Errors are measured in units of the bar's width
+    and only earlier days are used; until there are enough, the bar's shape is used.
+    """
+    mid = q[:, 1]
+    width = np.maximum(bar[:, 2] - bar[:, 0], 1.0)
+    out = mid[:, None] + (bar - bar[:, 1:2])
+    error = (y - mid) / width
+    known = ~np.isnan(error)
+    for d in np.unique(day):
+        past = error[known & (day < d)]
+        if len(past) >= min_items:
+            today = day == d
+            out[today] = mid[today, None] + width[today, None] * np.quantile(past, TAUS)
+    out[np.isnan(mid)] = np.nan
+    return np.sort(out, axis=1)
+
+
 def _filled(q, bar):
     """A missing answer counts as the bar."""
     return np.where(np.isnan(q), bar, q)
@@ -73,12 +96,15 @@ def allocate(y, bar, day, forecasts, registered, seed=0, cfg=Config(), owner=())
     """Return (weights by miner, withheld share, diagnostics).
 
     registered: {miner: registration order, smaller is older}
+    Only each miner's median is scored (see rebuild_range) unless cfg.rebuild_range is off.
     owner: the subnet owner's own hotkeys, never grouped, combined or paid
     """
     win = _Window(day, cfg, seed)
     base = pinball(y, bar)
     width = float(np.mean(bar[:, 2] - bar[:, 0]))
     before = (win.days < win.days[-1]).astype(float)
+    if cfg.rebuild_range:
+        forecasts = {m: rebuild_range(y, bar, day, q, cfg.min_range_items) for m, q in forecasts.items()}
 
     skill_lo, prior, eligible = {}, {}, []
     for m in sorted(forecasts, key=lambda k: registered[k]):
