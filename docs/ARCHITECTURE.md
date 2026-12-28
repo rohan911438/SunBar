@@ -17,12 +17,16 @@ NESO forecast, PV_Live outturn            weather (miner's choice)
 | Component | Job | Code | Status |
 |---|---|---|---|
 | Message format | Encode and validate a forecast | `sunbar/protocol.py` | Built, tested |
-| Scoring and payout | Skill, grouping, marginal gain, weights | `sunbar/scoring.py` | Built, tested |
-| Bar builder | Corrected NESO baseline | `scripts/replay.py` | Built for history; live version not built |
-| Reference miner | Small quantile model | `scripts/replay_v2.py` | Built for history; live version not built |
-| Chain adapter | Timelock, commit, read, set weights | none | **Not built** |
-| Collector and ledger | Snapshots, hashes, replay of a day | none | Not built |
-| Feed and scorecard | `GET /solar` | none | Not built |
+| Scoring and payout | Calibrate, skill, grouping, marginal gain, weights | `sunbar/scoring.py` | Built, tested |
+| Bar | Corrected NESO, one code path for history and live | `sunbar/bar.py` | Built, tested |
+| Reference miner | Small quantile model | `sunbar/model.py`, `neurons/miner.py` | Built, run on a local chain |
+| Chain adapter | Timelock, commit, read at a block, set weights | `sunbar/chain.py` | Built, run on a local chain |
+| Validator and ledger | Take, open, settle, score, replay | `sunbar/validator.py`, `sunbar/ledger.py` | Built, tested |
+| Collector | Append-only hashed snapshots | `sunbar/collector.py` | Built, running |
+| Feed and website | `GET /solar`, `GET /scorecard`, pages | `sunbar/feed.py`, `web/` | Built, not hosted |
+| Attack miners | Test our own subnet | `sunbar/attacks.py` | Built |
+
+"Local chain" means a subtensor node in Docker with runtime spec 603. **Nothing has run on testnet yet.**
 
 ## Why a subnet
 
