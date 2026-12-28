@@ -42,7 +42,7 @@ class Validator:
             self.ledger.add_round(boundary, block, "void", f"no bar: {e}")
             return "void"
         items = [(int(t.lead), int(t.end.timestamp()), float(t.N), float(t.b10), float(t.b50), float(t.b90),
-                  float(t.cap) if np.isfinite(t.cap) else float(actuals.cap.iloc[-1]))
+                  float(t.cap))
                  for t in targets.itertuples()]
         sealed = []
         for hotkey, e in entries.items():

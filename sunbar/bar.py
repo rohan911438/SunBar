@@ -111,6 +111,8 @@ def live_items(f, a, boundary, alphas, history_days=400):
     start = (boundary - pd.Timedelta(days=history_days)).floor("D")
     ends = pd.date_range(start, target_end(boundary, max(LEADS)), freq="30min")
     d = build_items(f, a, ends)
+    if len(a):                     # capacity of a period that has not happened yet: the latest known
+        d["cap"] = d.cap.fillna(a.cap.iloc[-1])
     wanted = pd.Series(False, index=d.index)
     for h in LEADS:
         wanted |= (d.lead == h) & (d.end == target_end(boundary, h))

@@ -55,6 +55,12 @@ class Bar(unittest.TestCase):
             for c in ("b10", "b50", "b90"):
                 self.assertAlmostEqual(getattr(row, c), same[c], places=6)
 
+    def test_future_periods_get_the_latest_capacity(self):
+        a = self.a[self.a.index <= BOUNDARY]          # live: no outturn or capacity for the future
+        targets, _ = B.live_items(self.f, a, BOUNDARY, ALPHAS)
+        self.assertEqual(len(targets), 4)
+        self.assertTrue(np.isfinite(targets.cap).all())
+
     def test_night_has_no_bar(self):
         targets, _ = B.live_items(self.f, self.a, pd.Timestamp("2025-03-20 22:00", tz="UTC"), ALPHAS)
         self.assertEqual(len(targets), 0)
