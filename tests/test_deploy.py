@@ -20,6 +20,15 @@ class Memory:
     def get(self, name):
         return self.rows.get(name)
 
+    def put_state(self, name, body, only_new=False):
+        if only_new and ("state", name) in self.rows:
+            return False
+        self.rows["state", name] = body
+        return True
+
+    def get_state(self, name):
+        return self.rows.get(("state", name))
+
 
 class Hosted(unittest.TestCase):
     def setUp(self):
