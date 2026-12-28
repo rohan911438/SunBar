@@ -5,6 +5,8 @@ Track 1 (Build a Subnet), Bittensor Global Hackathon 2026.
 
 Miners forecast Great Britain's solar output 1 to 6 hours ahead, with a range, and seal it before the outcome exists. They are paid only for what they add beyond a corrected version of the free public forecast and beyond other miners.
 
+**Live website:** <https://sunbar-sable.vercel.app> (the scorecard updates while the validator PC is on).
+
 ## Status
 
 | Part | State |
