@@ -3,6 +3,7 @@
     docker run -d --name sunbar-localnet -p 127.0.0.1:9944:9944 \
         ghcr.io/raofoundation/subtensor-localnet:latest False
     python scripts/localnet.py setup
+    python scripts/localnet.py join
 """
 import json
 import pathlib
@@ -53,5 +54,19 @@ def setup():
     return netuid
 
 
+def join():
+    """Register the validator and miners, start the subnet, stake the validator."""
+    netuid = json.loads(STATE.read_text())["netuid"]
+    client = bt.Subtensor("local")
+    for n in ("validator", *MINERS):
+        run(client, bt.BurnedRegister(netuid), wallet(n))
+    run(client, bt.StartCall(netuid), wallet("owner"))
+    run(client, bt.AddStake(netuid=netuid, hotkey_ss58=wallet("validator").hotkey.ss58_address,
+                            amount_tao=1000, slippage_protection=False), wallet("validator"))
+    for name, value in (("min_allowed_weights", 1), ("commit_reveal_weights_enabled", False)):
+        run(client, bt.SetHyperparameter(netuid, name, value), wallet("owner"))
+
+
 if __name__ == "__main__":
-    setup() if sys.argv[1:] == ["setup"] else print(__doc__)
+    step = {"setup": setup, "join": join}.get(" ".join(sys.argv[1:]))
+    step() if step else print(__doc__)

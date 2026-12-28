@@ -1,6 +1,6 @@
 """Prompt 03: can a forecast be sealed on chain and opened later? Runs on a LOCAL chain.
 
-    python scripts/localnet.py setup && python scripts/chain_spike.py
+    python scripts/localnet.py setup && python scripts/localnet.py join && python scripts/chain_spike.py
 """
 import json
 import pathlib
@@ -20,9 +20,6 @@ FORECAST = {1: (900, 1000, 1100), 2: (800, 950, 1200), 4: (0, 10, 20), 6: (5, 5,
 def main():
     netuid = json.loads(L.STATE.read_text())["netuid"]
     client = bt.Subtensor("local")
-    for name in ("validator", *L.MINERS):
-        L.run(client, bt.BurnedRegister(netuid), L.wallet(name))
-    L.run(client, bt.StartCall(netuid), L.wallet("owner"))
 
     miner, other = L.wallet("miner1"), L.wallet("miner2")
     chain = BittensorChain("local", netuid, wallet=miner, client=client)
