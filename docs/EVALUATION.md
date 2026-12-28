@@ -14,6 +14,7 @@ Reproduce with `scripts/`; raw numbers are in [`results/`](../results). Train 20
 | 6 h | 677 | 574 | **535** |
 
 ```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#f59e0b"}}}}%%
 xychart-beta
     title "Skill beyond the bar by horizon, 2025 (%)"
     x-axis ["1 h", "2 h", "4 h", "6 h"]

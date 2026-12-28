@@ -196,6 +196,7 @@ model and known holes: [docs/SECURITY.md](docs/SECURITY.md).
 Replay: trained on the past only, 2025 as the test year. Average error of the middle forecast one hour ahead:
 
 ```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#f59e0b"}}}}%%
 xychart-beta
     title "Mean absolute error, 1 hour ahead (MW, lower is better)"
     x-axis ["NESO (free)", "Corrected bar", "Reference model"]
