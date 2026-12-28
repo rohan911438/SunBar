@@ -23,5 +23,6 @@ i=0
 for p in 50.8,-3.8 51.3,-0.5 51.5,-2.5 52.4,0.5 52.5,-1.8 53.6,-1.0 54.8,-1.6 56.0,-3.8; do
   i=$((i+1))
   once "weather_$i.json" "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=${p%,*}&longitude=${p#*,}&hourly=shortwave_radiation_previous_day1,cloud_cover_previous_day1,temperature_2m_previous_day1&start_date=2024-01-01&end_date=$(date -u +%Y-%m-%d)&timezone=GMT" 3
+  once "weather_each_$i.json" "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=${p%,*}&longitude=${p#*,}&hourly=shortwave_radiation_previous_day1&models=ecmwf_ifs025,icon_seamless,gfs_seamless,ukmo_seamless,meteofrance_seamless&start_date=2024-01-01&end_date=$(date -u +%Y-%m-%d)&timezone=GMT" 3
 done
 echo "data ready"
