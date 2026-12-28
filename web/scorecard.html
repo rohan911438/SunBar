@@ -22,9 +22,10 @@
 
     <section aria-labelledby="now">
       <h2 id="now">Latest round</h2>
-      <p class="note" id="round-note">Loading…</p>
+      <p class="note" id="round-note" role="status">Loading…</p>
+      <p class="note how">Each row is one half hour. <strong>Middle</strong> is the best single estimate; the real figure should fall between <strong>Low</strong> and <strong>High</strong> about 8 times in 10. All values are in megawatts.</p>
       <div class="scroll"><table id="latest">
-        <thead><tr><th scope="col">Hours ahead</th><th scope="col">Period (UTC)</th><th scope="col">q10</th><th scope="col">q50</th><th scope="col">q90</th><th scope="col">NESO</th><th scope="col">Bar</th><th scope="col">Outturn</th><th scope="col">Source</th></tr></thead>
+        <thead><tr><th scope="col">Hours ahead</th><th scope="col">Period (UTC)</th><th scope="col"><abbr title="q10: 1 in 10 chance of less">Low</abbr></th><th scope="col"><abbr title="q50: the median estimate">Middle</abbr></th><th scope="col"><abbr title="q90: 1 in 10 chance of more">High</abbr></th><th scope="col">NESO</th><th scope="col">Bar</th><th scope="col">Outturn</th><th scope="col">Source</th></tr></thead>
         <tbody></tbody>
       </table></div>
     </section>
@@ -40,6 +41,7 @@
       </table></div>
     </section>
 
+    <p class="small"><span id="updated"></span> <button class="btn" id="refresh" type="button">Refresh</button></p>
     <p class="small" id="credits"></p>
   </main>
 </body>
