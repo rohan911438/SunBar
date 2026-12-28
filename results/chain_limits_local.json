@@ -1,0 +1,10 @@
+{
+ "hotkey_balance": "\u03c40.000000000",
+ "accepted": 9,
+ "refused_with": "commit refused: A per-key rate limit blocked this extrinsic before inclusion (weights commit/set or network registration). Wait for the rate-limit window, then retry.",
+ "used_space": {
+  "last_epoch": 0,
+  "used_space": 2853
+ },
+ "block_seconds": 12
+}
