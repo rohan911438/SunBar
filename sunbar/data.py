@@ -6,6 +6,20 @@ import pandas as pd
 NESO_COLUMNS = ["DATE_GMT", "TIME_GMT", "EMBEDDED_SOLAR_FORECAST"]
 
 
+def read_neso_recent(path, max_ahead_hours=24, chunk=500_000):
+    """A large archive, keeping only issues close enough to their period to ever be used."""
+    out = []
+    cols = NESO_COLUMNS + ["Forecast_Datetime"]
+    for f in pd.read_csv(path, usecols=cols, chunksize=chunk):
+        hm = f.TIME_GMT.str[:5]
+        f["end"] = pd.to_datetime(f.DATE_GMT.str[:10], utc=True) + pd.to_timedelta(hm + ":00")
+        f["issued"] = pd.to_datetime(f.Forecast_Datetime, utc=True, format="mixed")
+        ahead = f.end - f.issued
+        keep = (ahead >= pd.Timedelta(0)) & (ahead <= pd.Timedelta(hours=max_ahead_hours))
+        out.append(f[keep].rename(columns={"EMBEDDED_SOLAR_FORECAST": "N"})[["end", "issued", "N"]])
+    return pd.concat(out, ignore_index=True)
+
+
 def read_neso(path, issued=None):
     """NESO embedded forecast as columns end, issued, N.
 
