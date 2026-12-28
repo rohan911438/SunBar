@@ -273,3 +273,7 @@ Written during the hackathon with AI assistance (Claude Code). See [docs/DISCLOS
 
 Supported by National Energy SO Open Data. PV_Live data from Sheffield Solar (CC BY 4.0). Weather data by
 [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
+
+## License
+
+[MIT](LICENSE) © 2026 BROTHERHOOD. Third-party code and data keep their own licenses and terms.
