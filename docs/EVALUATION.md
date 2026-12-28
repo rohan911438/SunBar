@@ -6,26 +6,39 @@ Reproduce with `scripts/`; raw numbers are in [`results/`](../results). Train 20
 
 | Horizon | NESO | Corrected bar | Reference model |
 |---|---|---|---|
-| 1 h | 702 | 502 | 496 |
-| 2 h | 701 | 550 | 543 |
-| 4 h | 686 | 572 | 567 |
-| 6 h | 677 | 574 | 568 |
+| 1 h | 702 | 502 | **471** |
+| 2 h | 701 | 550 | **511** |
+| 4 h | 686 | 572 | **532** |
+| 6 h | 677 | 574 | **535** |
 
 ## Skill beyond the bar (pinball)
 
 | Horizon | Skill | Lower bound | Winter |
 |---|---|---|---|
-| 1 h | 2.66% | 1.95% | 3.76% |
-| 2 h | 2.42% | 1.72% | 2.88% |
-| 4 h | 1.76% | 1.06% | 1.81% |
-| 6 h | 1.40% | 0.63% | 1.18% |
+| 1 h | 7.44% | 6.68% | 5.91% |
+| 2 h | 7.99% | 7.24% | 5.38% |
+| 4 h | 7.66% | 6.82% | 4.28% |
+| 6 h | 6.87% | 6.08% | 3.55% |
 
-**Pass mark set in advance: 3% at some horizon. Not met.**
+**Pass mark set in advance: 3% at some horizon, lower bound above 0, winter no worse. Met.**
+Raw: [`replay_v3_results.json`](../results/replay_v3_results.json).
 
-History: the first model was 2.8% to 4.5% *worse* than the bar. The reference model was designed after that; its settings were chosen on 2024 only. Revised outturn flatters the replay.
+The reference model reads day-old radiation forecasts from five weather models (ECMWF, ICON, GFS, UKMO,
+Meteo-France, via Open-Meteo). Its settings, and the decision to use them, were fixed on July to December
+2024, where mean skill was 3.0% against 1.4% with one blended input.
+
+### Read this before quoting the numbers
+- **2025 had been looked at before** (two earlier models), so this is not a clean out-of-sample test.
+- The gain is much larger on 2025 than on the 2024 selection window. The likely reason is a longer training
+  history and missing UKMO data early in 2024, but that has not been tested.
+- Revised outturn flatters any replay. Live rounds are the real test.
+
+### What failed before
+The first model was 2.8% to 4.5% *worse* than the bar. The second, with one blended weather input, reached
+1.4% to 2.7% and missed the mark.
 
 ## Payout on real data
-30-day window, all miners run by us. Share of the miner reward, average over evaluations.
+30-day window, all miners run by us, using the earlier one-blend model (not rerun with the new one). Share of the miner reward, average over evaluations.
 Raw: [`simulate_results.json`](../results/simulate_results.json).
 
 | Miner | 2025 before the fix | 2025 now | Now, without grouping |
@@ -53,6 +66,6 @@ the bar the same way, and uses a floor of 0.013.
    are not a clean out-of-sample test.
 
 ## Next
-1. Add more weather sources and satellite data; retest the 3% mark.
+1. Test satellite data, and rerun the payout simulation with the five-model miner.
 2. Close the shifted-copy hole.
 3. Measure on live rounds once the subnet is on testnet.
