@@ -21,7 +21,7 @@ class Config:
     group_distance: float = 0.08     # share of the bar's mean q10-q90 width
     representative_tolerance: float = 0.01
     marginal_floor: float = 0.003
-    payout_floor: float = 0.05
+    payout_floor: float = 0.013     # set on Jul-Dec 2024, see scripts/simulate.py
     rebuild_range: bool = True     # pay for the median only; the validator builds every range
     min_range_items: int = 50
 
