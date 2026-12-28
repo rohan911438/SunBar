@@ -20,8 +20,8 @@ class Config:
     min_daily_coverage: float = 0.8
     group_distance: float = 0.08     # share of the bar's mean q10-q90 width
     representative_tolerance: float = 0.01
-    marginal_floor: float = 0.003
-    payout_floor: float = 0.0145    # set on Jul-Dec 2024, see scripts/simulate.py
+    marginal_floor: float = 0.006  # chosen on Jul-Dec 2024
+    payout_floor: float = 0.0124    # set on Jul-Dec 2024, see scripts/simulate.py
     calibrate: bool = True         # pay for the median's information; the validator builds every quantile
     min_calibration_items: int = 50
 
@@ -57,10 +57,11 @@ class _Window:
 
 
 def _design(mid, bar):
-    """What a median is corrected from. Any shift, rescaling or blend with the bar of `mid` spans the
-    same columns, so it is corrected back to exactly the same forecast."""
-    width = bar[:, 2] - bar[:, 0]
-    return np.stack([np.ones(len(mid)), mid / 1000, bar[:, 1] / 1000, width / 1000], axis=1)
+    """What a median is corrected from: itself and a constant. Adding to or rescaling `mid` spans the
+    same columns, so it is corrected back to exactly the same forecast. Using the bar as a column too
+    would also cancel blends, but on late 2024 it fitted noise and paid more to noisy copies
+    (results/calibration_variants_2024.txt)."""
+    return np.stack([np.ones(len(mid)), mid / 1000], axis=1)
 
 
 def _width(bar):
