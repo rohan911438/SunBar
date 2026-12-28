@@ -121,9 +121,11 @@ class Validator:
             q[i] = f["q10"], f["q50"], f["q90"]
         registered = self.ledger.registrations()
         weights, withheld, diag = scoring.allocate(y, bar, day, forecasts, registered, seed=seed,
-                                                   cfg=self.cfg, owner=owners)
+                                                   cfg=self.cfg, owner=owners, factors=scoring.public_factors(
+                                                       [r["target_end"] // 1800 % 48 for r in items],
+                                                       [r["lead"] for r in items]))
         detail = {"items": len(items), "miners": len(forecasts), "skill_lo": diag["skill_lo"],
-                  "groups": diag["groups"],
+                  "groups": diag["groups"], "derived": diag["derived"],
                   # how to correct each paid miner's next median; the feed serves exactly this
                   "calibration": {m: [b.tolist(), e.tolist()] for m, (b, e) in diag["calibration"].items()
                                   if m in weights}}

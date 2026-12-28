@@ -24,6 +24,27 @@ class Config:
     payout_floor: float = 0.0124    # set on Jul-Dec 2024, see scripts/simulate.py
     calibrate: bool = True         # pay for the median's information; the validator builds every quantile
     min_calibration_items: int = 50
+    explained_distance: float = 0.02  # later miner this close to "earlier miners + public facts": not paid
+
+
+def public_factors(slot, lead):
+    """Columns a copier can use without knowing anything: half-hour of day and hours ahead."""
+    return np.column_stack([np.eye(48)[np.asarray(slot)]] +
+                           [(np.asarray(lead) == h).astype(float) for h in (2, 4, 6)])
+
+
+def unexplained(q, founders, bar, factors):
+    """What is left of q's median after the best mix of earlier medians, the bar and public facts (MW).
+
+    A copy edited by any linear rule over those leaves nothing; its own information leaves a rest.
+    """
+    mid = q[:, 1]
+    known = ~np.isnan(mid)
+    columns = [np.where(np.isnan(f[:, 1]), bar[:, 1], f[:, 1]) / 1000 for f in founders]
+    x = np.column_stack([np.ones(len(mid)), bar[:, 1] / 1000, _width(bar) / 1000, *columns, factors])[known]
+    w = 1 / _width(bar)[known]
+    beta = np.linalg.lstsq(x * w[:, None], mid[known] * w, rcond=None)[0]
+    return float(np.abs(mid[known] - x @ beta).mean())
 
 
 def pinball(y, q):
@@ -115,17 +136,21 @@ def _combine(members, forecasts, bar):
     return np.where(count > 0, total / np.maximum(count, 1), bar)
 
 
-def allocate(y, bar, day, forecasts, registered, seed=0, cfg=Config(), owner=()):
+def allocate(y, bar, day, forecasts, registered, seed=0, cfg=Config(), owner=(), factors=None):
     """Return (weights by miner, withheld share, diagnostics).
 
     registered: {miner: registration order, smaller is older}
     Only each miner's median is used (see calibrate) unless cfg.calibrate is off.
     owner: the subnet owner's own hotkeys, never grouped, combined or paid
+    factors: public_factors(...) for the items, so edits by time of day or horizon are recognised
     """
     win = _Window(day, cfg, seed)
     width = float(np.mean(bar[:, 2] - bar[:, 0]))
     before = (win.days < win.days[-1]).astype(float)
     calibration = {}
+    raw, raw_bar = forecasts, bar
+    if factors is None:
+        factors = np.zeros((len(y), 0))
     if cfg.calibrate:
         # What to apply to each miner's next median, so that what is served is what was scored.
         for m, q in forecasts.items():
@@ -155,7 +180,12 @@ def allocate(y, bar, day, forecasts, registered, seed=0, cfg=Config(), owner=())
             eligible.append(m)
 
     groups = []   # each list starts with its founder; eligible is already oldest first
+    derived = []  # explained by earlier founders: never paid, never a founder
     for m in eligible:
+        if groups and unexplained(raw[m], [raw[g[0]] for g in groups], raw_bar,
+                                  factors) < cfg.explained_distance * width:
+            derived.append(m)
+            continue
         for g in groups:
             gap = np.abs(_filled(forecasts[m], bar) - _filled(forecasts[g[0]], bar)).mean()
             if gap < cfg.group_distance * width:
@@ -182,5 +212,5 @@ def allocate(y, bar, day, forecasts, registered, seed=0, cfg=Config(), owner=())
     denom = max(sum(score.values()), cfg.payout_floor)
     weights = {m: s / denom for m, s in score.items()}
     withheld = max(0.0, 1.0 - sum(weights.values()))
-    return weights, withheld, {"skill_lo": skill_lo, "eligible": eligible, "groups": groups,
+    return weights, withheld, {"skill_lo": skill_lo, "eligible": eligible, "groups": groups, "derived": derived,
                                "calibration": calibration}
