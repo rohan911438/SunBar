@@ -1,6 +1,15 @@
+<sub>[📚 Docs home](README.md) · [Design](DESIGN.md) · [Maths](MATHEMATICS.md) · [Incentives](INCENTIVE_MECHANISM.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Evaluation](EVALUATION.md) · [Mining](MINING.md) · [🎬 Demo](https://youtu.be/OwT3zTIXj_E)</sub>
+
 # Chain calls (read from the installed SDK, not from memory)
 
 Checked **28 Dec 2026** with `bittensor` **11.3.17**, testnet runtime **spec 603**.
+
+```mermaid
+flowchart LR
+    CK["Coldkey<br/>(password, offline)"] --> R["register subnet and neurons"]
+    HK["Hotkey<br/>(on the server)"] --> S["seal forecasts"]
+    HK --> W["set weights"]
+```
 
 ## Testnet state at preflight
 | Item | Value |

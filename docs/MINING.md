@@ -1,9 +1,16 @@
+<sub>[📚 Docs home](README.md) · [Design](DESIGN.md) · [Maths](MATHEMATICS.md) · [Incentives](INCENTIVE_MECHANISM.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Evaluation](EVALUATION.md) · [Mining](MINING.md) · [🎬 Demo](https://youtu.be/OwT3zTIXj_E)</sub>
+
 # Run a Sunbar miner
 
 About 30 minutes, most of it downloading. Linux or WSL2 (Windows is not supported natively), Python 3.12+,
 4 GB of free memory, 3 GB of disk.
 
 > **Testnet only.** Sunbar is **subnet 806** on testnet.
+
+```mermaid
+flowchart LR
+    A["1 · Install"] --> B["2 · Wallet and register"] --> C["3 · Run the miner"] --> D["4 · Beat the bar"]
+```
 
 ## 1. Install
 ```bash

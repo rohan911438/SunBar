@@ -1,9 +1,21 @@
+<sub>[📚 Docs home](README.md) · [Design](DESIGN.md) · [Maths](MATHEMATICS.md) · [Incentives](INCENTIVE_MECHANISM.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Evaluation](EVALUATION.md) · [Mining](MINING.md) · [🎬 Demo](https://youtu.be/OwT3zTIXj_E)</sub>
+
 # Business
 
 **Status: a market hypothesis. No customers, users or partners yet.**
 
 ## Product
 A solar forecast with a range, and a public record of its errors, including bad days.
+
+## How value flows
+
+```mermaid
+flowchart LR
+    M["Miners<br/>compete on information"] --> V["Validator<br/>pays the margin"]
+    V --> F["Forecast feed<br/>+ public scorecard"]
+    F --> U["Plant owners and<br/>power buyers"]
+    U -- "subscriptions (planned)" --> O["Subnet operator"]
+```
 
 ## Markets
 

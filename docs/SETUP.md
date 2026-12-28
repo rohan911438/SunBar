@@ -1,3 +1,5 @@
+<sub>[📚 Docs home](README.md) · [Design](DESIGN.md) · [Maths](MATHEMATICS.md) · [Incentives](INCENTIVE_MECHANISM.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Evaluation](EVALUATION.md) · [Mining](MINING.md) · [🎬 Demo](https://youtu.be/OwT3zTIXj_E)</sub>
+
 # Setup
 
 Linux or WSL (Windows is not supported natively by Bittensor). Python 3.12 or newer.
@@ -17,6 +19,15 @@ python scripts/attack_table.py                  # attacks against the validator 
 ```
 
 The replays take several minutes each.
+
+## What each script feeds
+
+```mermaid
+flowchart LR
+    D["download_data.sh"] --> R1["replay.py<br/>bar"] --> R2["replay_v2.py<br/>reference model"] --> S["simulate.py<br/>payout"]
+    R2 --> T["train_miner.py<br/>models/"]
+    T --> A["attack_table.py"]
+```
 
 ## Website and feed
 ```bash

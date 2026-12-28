@@ -1,3 +1,5 @@
+<sub>[📚 Docs home](README.md) · [Design](DESIGN.md) · [Maths](MATHEMATICS.md) · [Incentives](INCENTIVE_MECHANISM.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Evaluation](EVALUATION.md) · [Mining](MINING.md) · [🎬 Demo](https://youtu.be/OwT3zTIXj_E)</sub>
+
 # Evaluation
 
 Reproduce with `scripts/`; raw numbers are in [`results/`](../results). Train 2024, test 2025.
@@ -10,6 +12,14 @@ Reproduce with `scripts/`; raw numbers are in [`results/`](../results). Train 20
 | 2 h | 701 | 550 | **511** |
 | 4 h | 686 | 572 | **532** |
 | 6 h | 677 | 574 | **535** |
+
+```mermaid
+xychart-beta
+    title "Skill beyond the bar by horizon, 2025 (%)"
+    x-axis ["1 h", "2 h", "4 h", "6 h"]
+    y-axis "percent" 0 --> 10
+    bar [7.44, 7.99, 7.66, 6.87]
+```
 
 ## Skill beyond the bar (pinball)
 
@@ -78,6 +88,11 @@ those months it paid noisy copies 10 to 18%.
    evaluations accept nobody. It was changed to use only evaluations that accept someone.
 3. **2025 has been looked at many times** (three models and several payout versions), and the list of
    tricks grew as we went. These figures are not a clean out-of-sample test.
+
+## First live day
+28 December 2026, testnet subnet 806, from the public scorecard: 8 half-hours, served mean absolute error
+**50 MW** against NESO's **75 MW**, range coverage 100%. The served value was the corrected bar (no miner
+qualified), and the sample is far too small to conclude anything.
 
 ## Next
 1. Test satellite data.

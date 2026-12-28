@@ -1,6 +1,13 @@
+<sub>[📚 Docs home](README.md) · [Design](DESIGN.md) · [Maths](MATHEMATICS.md) · [Incentives](INCENTIVE_MECHANISM.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Evaluation](EVALUATION.md) · [Mining](MINING.md) · [🎬 Demo](https://youtu.be/OwT3zTIXj_E)</sub>
+
 # Audit log
 
 Self-audit, 28 December 2026. It is not an independent review.
+
+```mermaid
+flowchart LR
+    S["Secrets"] --> D["Dependencies"] --> C["Code review"] --> W["Web server"] --> B["Website"] --> E["Economic attacks"]
+```
 
 ## Secrets and repository
 | Check | Result |
